@@ -1,0 +1,2364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lit Review Explorer</title>
+<style>
+:root {
+  --bg: #f6f5f1; --panel: #ffffff; --ink: #1f2328; --muted: #6b6f76; --line: #e2e0d9;
+  --accent: #2f6f5e; --accent-soft: #e3efe9; --accent-ink: #ffffff;
+  --l3: #2f6f5e; --mark: #fbe7a1; --warn: #9a5b00; --warn-soft: #fbf0dc;
+  --k-result: #2f6f5e; --k-claim: #4a5e8a; --k-recommendation: #7a5a1f; --k-gap: #9a3f3f; --danger: #a33b3b;
+  --note: #b5801c; --note-soft: #fcf5e6;
+  --aip-hi: #1e7a3c; --aip-hi-soft: #dcf1e2; --aip-mid: #8a6500; --aip-mid-soft: #fbf0c4;
+  --aip-lo: #b03030; --aip-lo-soft: #f9dede; --aip-na: #7048a8; --aip-na-soft: #ece4f7;
+  --cites: #2a64b0;
+  --shadow: 0 1px 2px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #16181b; --panel: #1e2125; --ink: #e6e6e3; --muted: #9a9ea5; --line: #30343a;
+    --accent: #6cc2a5; --accent-soft: #23352f; --accent-ink: #0f1a16;
+    --l3: #7fd6b8; --mark: #5c4b12; --warn: #e3a64a; --warn-soft: #3a2f1c;
+    --k-result: #7fd6b8; --k-claim: #9fb3e0; --k-recommendation: #e3c07a; --k-gap: #e89a9a; --danger: #ec8f8f;
+    --note: #e0b660; --note-soft: #2c2619;
+    --aip-hi: #7fd69a; --aip-hi-soft: #1c3324; --aip-mid: #e8c55a; --aip-mid-soft: #362e15;
+    --aip-lo: #f08f8f; --aip-lo-soft: #3a1f1f; --aip-na: #c3a6f0; --aip-na-soft: #2d2440;
+    --cites: #8cbcf5;
+    --shadow: none;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: var(--accent); }
+header.top { display: flex; align-items: center; gap: 20px; padding: 10px 20px;
+  background: var(--panel); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; flex-wrap: wrap; }
+header.top h1 { font-size: 16px; margin: 0; letter-spacing: .01em; }
+nav.tabs { display: flex; gap: 2px; flex-wrap: wrap; }
+nav.tabs button { border: 0; background: none; padding: 6px 11px; border-radius: 6px; cursor: pointer; color: var(--muted); }
+nav.tabs button.on { background: var(--accent-soft); color: var(--ink); font-weight: 600; }
+.stats { margin-left: auto; color: var(--muted); font-size: 13px; }
+
+.layout { display: grid; grid-template-columns: 300px 1fr; min-height: calc(100vh - 53px); }
+aside { border-right: 1px solid var(--line); padding: 16px; background: var(--panel);
+  position: sticky; top: 53px; height: calc(100vh - 53px); overflow-y: auto; }
+main { padding: 20px 28px 60px; max-width: 1000px; width: 100%; min-width: 0; overflow-wrap: anywhere; }
+main.wide { max-width: none; }
+.ctl { margin-bottom: 14px; }
+.ctl > label, .lbl { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 5px; }
+input[type=search], input[type=number], select { width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); }
+.seg { display: flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { flex: 1; border: 0; background: var(--bg); padding: 5px 10px; white-space: nowrap; cursor: pointer; font-size: 13px; }
+aside .seg button { padding: 5px 4px; white-space: normal; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button.on { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.row { display: flex; gap: 8px; align-items: center; }
+.row > * { flex: 1; }
+.check { display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); cursor: pointer; }
+details.pf { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin-bottom: 14px; }
+details.pf summary { cursor: pointer; font-size: 13px; font-weight: 600; }
+details.pf[open] summary { margin-bottom: 10px; }
+details.pf .ctl { margin-bottom: 10px; }
+.pfcount { background: var(--accent); color: var(--accent-ink); border-radius: 999px; padding: 0 7px; font-size: 11px; margin-left: 4px; }
+
+.cat { margin-top: 14px; }
+.cat h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 4px; font-weight: 600; }
+.lab { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%;
+  border: 0; background: none; text-align: left; padding: 4px 8px; border-radius: 5px; cursor: pointer; font-size: 14px; }
+.lab:hover { background: var(--bg); }
+.lab.on { background: var(--accent); color: var(--accent-ink); }
+.lab.zero { color: var(--muted); opacity: .6; }
+.lab .n { font-size: 12px; font-variant-numeric: tabular-nums; opacity: .8; white-space: nowrap; }
+.linkbtn { border: 0; background: none; color: var(--accent); cursor: pointer; padding: 0; font-size: 13px; }
+.btn { border: 1px solid var(--line); background: var(--panel); border-radius: 6px; padding: 4px 10px; cursor: pointer; font-size: 13px; }
+
+.summary { color: var(--muted); margin: 0 0 14px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.summary b { color: var(--ink); }
+.summary .spacer { flex: 1; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; margin-bottom: 12px; box-shadow: var(--shadow); }
+.card .meta { font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-bottom: 6px; }
+.card .meta .paper { color: var(--ink); font-weight: 600; cursor: pointer; }
+.card .meta code { font-size: 12px; }
+.card p.text { margin: 0 0 10px; }
+.card.caption p.text, .card.keywords p.text { font-style: italic; }
+.card.noise { opacity: .5; }
+.card.flash { outline: 2px solid var(--accent); }
+.card.simsrc { border: 2px solid var(--accent); }
+.linkbtn.danger { color: var(--danger); }
+.btn.danger { background: var(--danger); border-color: var(--danger); color: #fff; font-weight: 600; }
+.btn.on { background: var(--accent-soft); border-color: var(--accent); font-weight: 600; }
+.linkbtn.hasnote { color: var(--note); font-weight: 600; }
+
+/* my notes */
+.note { border-left: 3px solid var(--note); background: var(--note-soft); border-radius: 0 6px 6px 0; padding: 8px 12px; margin: 10px 0 0; font-size: 14px; }
+.note .nhead { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+.note .nhead b { color: var(--note); font-weight: 600; }
+.note .md p:last-child, .note .md ul:last-child, .note .md ol:last-child { margin-bottom: 0; }
+.note textarea { display: block; width: 100%; min-height: 96px; resize: vertical; padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
+.note .actions { margin-top: 6px; align-items: center; }
+.paper-note { margin: 0 0 14px; }
+.paper-note .note { margin: 0; }
+.notegroup { margin: 0 0 22px; }
+.notegroup h3 { font-size: 15px; margin: 0 0 2px; }
+.notegroup h3 .paper { cursor: pointer; }
+.mright { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; }
+.secno { color: var(--cites); font-weight: 700; font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; cursor: pointer; }
+.secno.sel { text-decoration: underline; text-underline-offset: 3px; }
+.cites { color: var(--cites); font-weight: 500; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; cursor: help; }
+.aip { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; border-radius: 999px; padding: 0 8px; white-space: nowrap; cursor: help; }
+.aip.hi { color: var(--aip-hi); background: var(--aip-hi-soft); }
+.aip.mid { color: var(--aip-mid); background: var(--aip-mid-soft); }
+.aip.lo { color: var(--aip-lo); background: var(--aip-lo-soft); }
+.aip.na { color: var(--aip-na); background: var(--aip-na-soft); }
+.simscore { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--ink); background: var(--accent-soft); border-radius: 5px; padding: 0 6px; }
+mark { background: var(--mark); color: inherit; border-radius: 2px; padding: 0 1px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; padding: 2px 8px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--bg); cursor: pointer; }
+.chip.sel { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+.chip.zero { opacity: .5; }
+.fn { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--k-claim);
+  border: 1px solid currentColor; border-radius: 4px; padding: 0 5px; cursor: help; }
+.pips { display: inline-flex; gap: 2px; }
+.pips i { width: 6px; height: 6px; border-radius: 50%; background: var(--line); display: inline-block; }
+.pips.v1 i:nth-child(-n+1), .pips.v2 i:nth-child(-n+2), .pips.v3 i:nth-child(-n+3) { background: var(--l3); }
+.actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; font-size: 13px; }
+.ctx { border-left: 3px solid var(--line); padding: 4px 0 4px 12px; margin: 8px 0; color: var(--muted); font-size: 14px; }
+.ctx small { display: block; font-size: 12px; }
+.empty { color: var(--muted); padding: 40px 0; text-align: center; }
+.more { display: block; margin: 16px auto; padding: 8px 18px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); cursor: pointer; }
+.badge { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 999px; background: var(--accent-soft); color: var(--ink); white-space: nowrap; }
+.badge.warn { background: var(--warn-soft); color: var(--warn); }
+.badge.out { background: none; border: 1px solid var(--line); color: var(--muted); }
+.badge.note { background: var(--note-soft); color: var(--note); }
+.kind { font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
+.kind.result { color: var(--k-result); } .kind.claim { color: var(--k-claim); }
+.kind.recommendation { color: var(--k-recommendation); } .kind.gap { color: var(--k-gap); }
+
+/* findings */
+.finding .stmt { margin: 0 0 6px; font-size: 15.5px; }
+.finding .value { display: inline-block; font-weight: 700; font-variant-numeric: tabular-nums; background: var(--accent-soft); border-radius: 5px; padding: 0 7px; margin: 0 0 6px; }
+.finding .context { margin: 0 0 8px; color: var(--muted); font-size: 13.5px; }
+.srcs { font-size: 13px; color: var(--muted); display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+
+/* tables */
+.twrap { overflow: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+table.tbl { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+table.tbl th, table.tbl td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.tbl thead th { position: sticky; top: 0; background: var(--panel); font-size: 12px; color: var(--muted); font-weight: 600; white-space: nowrap; z-index: 1; }
+table.tbl thead th.sort { cursor: pointer; }
+table.tbl thead th.sorted { color: var(--ink); }
+table.tbl td:first-child:not(.num), table.tbl td.wide { min-width: 240px; }
+table.tbl td:last-child { white-space: nowrap; }
+table.tbl td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+table.tbl tbody tr.prow { cursor: pointer; }
+table.tbl tbody tr.prow:hover { background: var(--bg); }
+table.tbl tr.detail > td { background: var(--bg); padding: 14px 16px; white-space: normal; }
+.sub { color: var(--muted); font-size: 12.5px; }
+table.tbl td.txt { min-width: 120px; }
+table.tbl th.qcol { color: var(--cites); max-width: 220px; white-space: normal; }
+table.tbl td.qcol, table.tbl td.qcol:last-child { min-width: 200px; max-width: 320px; white-space: normal; }
+.qcol .ref { margin-top: 3px; flex-wrap: wrap; }
+.qans { margin: 0 0 10px; font-size: 13.5px; }
+.bib { margin: 10px 0 0; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); padding: 8px 12px; }
+.bib pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 12.5px/1.5 ui-monospace, Consolas, monospace; user-select: text; cursor: text; }
+.bib .actions { margin-top: 6px; }
+dl.prof { display: grid; grid-template-columns: 170px 1fr; gap: 4px 14px; margin: 10px 0; font-size: 13.5px; }
+dl.prof dt { color: var(--muted); }
+dl.prof dd { margin: 0; }
+
+/* matrix */
+.mwrap { overflow: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); max-height: calc(100vh - 170px); }
+table.matrix { border-collapse: collapse; font-size: 13px; }
+table.matrix th, table.matrix td { border-bottom: 1px solid var(--line); padding: 0; }
+table.matrix thead th { position: sticky; top: 0; background: var(--panel); z-index: 2; vertical-align: bottom; }
+table.matrix thead th.lh { writing-mode: vertical-rl; transform: rotate(180deg); padding: 8px 4px; font-weight: 500; white-space: nowrap; cursor: pointer; }
+table.matrix tbody th { position: sticky; left: 0; background: var(--panel); text-align: left; font-weight: 500; padding: 4px 12px;
+  white-space: nowrap; max-width: 280px; overflow: hidden; text-overflow: ellipsis; z-index: 1; cursor: pointer; }
+table.matrix thead th.corner { left: 0; z-index: 3; text-align: left; padding: 8px 12px; color: var(--muted); font-weight: 400; }
+table.matrix td.c { width: 30px; min-width: 30px; height: 28px; text-align: center; cursor: pointer; font-variant-numeric: tabular-nums; }
+table.matrix td.c:hover { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* rendered markdown (summaries, answers) */
+.md h3, .md h4 { font-size: 15px; margin: 18px 0 6px; }
+.md p, .md li { margin: 0 0 8px; }
+.md ul, .md ol { padding-left: 22px; margin: 0 0 8px; }
+.ref { display: inline-flex; gap: 3px; align-items: baseline; font-size: 12px; color: var(--muted); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 5px; padding: 0 5px; margin: 0 1px; white-space: nowrap; }
+.ref button { border: 0; background: none; color: var(--accent); cursor: pointer; padding: 0; font-size: 12px; font-family: ui-monospace, Consolas, monospace; }
+.ref.noteref { background: var(--note-soft); }
+.ref.noteref button { color: var(--note); font-family: inherit; }
+
+/* papers, taxonomy, topics */
+.report { font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; white-space: pre-wrap; color: var(--warn); }
+.tax h2 { font-size: 15px; margin: 22px 0 6px; }
+.tax dl { margin: 0; }
+.tax dt { font-weight: 600; margin-top: 8px; }
+.tax dt code { font-weight: 400; color: var(--muted); font-size: 12px; margin-left: 6px; }
+.tax dd { margin: 2px 0 0; color: var(--muted); }
+.lvl { display: grid; grid-template-columns: 110px 1fr; gap: 6px 14px; }
+.topic h2 { font-size: 20px; margin: 0 0 2px; }
+.hint { background: var(--accent-soft); border-radius: 8px; padding: 10px 14px; font-size: 14px; margin-bottom: 14px; }
+.hint code { font-size: 13px; }
+.hist { display: flex; align-items: flex-end; gap: 3px; height: 280px; padding: 18px 0 0; border-bottom: 1px solid var(--line); }
+.hist .bar { flex: 1 1 0; min-width: 6px; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; cursor: pointer; }
+.hist .bar .n { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.hist .bar .col { width: 100%; display: flex; flex-direction: column; border-radius: 3px 3px 0 0; overflow: hidden; }
+.hist .bar .col i { display: block; background: var(--accent); }
+.hist .bar .col i.un { background: color-mix(in srgb, var(--accent) 35%, transparent); }
+.hist .bar:hover .col { outline: 2px solid var(--ink); outline-offset: 1px; }
+.hist .bar.zero { cursor: default; }
+.histx { display: flex; gap: 3px; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; margin-top: 4px; }
+.histx span { flex: 1 1 0; min-width: 6px; text-align: center; white-space: nowrap; overflow: visible; }
+.legend { display: flex; gap: 14px; font-size: 13px; color: var(--muted); margin-top: 12px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; background: var(--accent); }
+.legend i.un { background: color-mix(in srgb, var(--accent) 35%, transparent); }
+
+/* modal */
+#pdfv { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: none; justify-content: center; z-index: 30; padding: 16px; }
+#pdfv.on { display: flex; }
+#pdfv .pbox { background: var(--panel); border-radius: 10px; width: 100%; max-width: 1000px; display: flex; flex-direction: column; overflow: hidden; }
+#pdfv .pbox.wide { max-width: 1340px; }
+#pdfv .pbox.hasside { max-width: 1280px; }
+#pdfv .pbox.wide.hasside { max-width: 1620px; }
+#pdfv .pmain { flex: 1; min-height: 0; display: flex; position: relative; }
+#pdfv .pside { flex: none; width: 270px; overflow: auto; padding: 10px 12px; border-right: 1px solid var(--line); background: var(--panel); }
+#pdfv .ptabs { margin-bottom: 10px; }
+#pdfv .ptoci { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 4px 6px; border-radius: 5px; cursor: pointer; font-size: 13px; line-height: 1.35; color: var(--ink); }
+#pdfv .ptoci:hover { background: var(--bg); }
+#pdfv .ptoci.cur { background: var(--accent-soft); }
+#pdfv .ptoci .secno { cursor: inherit; }
+#pdfv .pbadges { display: inline-flex; gap: 4px; margin-left: 4px; vertical-align: 1px; }
+#pdfv .pb { font-size: 11px; border-radius: 999px; padding: 0 6px; white-space: nowrap; }
+#pdfv .pb.note { background: var(--note-soft); color: var(--note); border: 1px solid var(--note); }
+#pdfv .pb.lab { background: var(--accent); color: var(--accent-ink); }
+#pdfv .pb.hit { background: #ffd54a; color: #3b3000; }
+#pdfv .pmatch { border: 1px solid var(--line); border-radius: 8px; padding: 6px; margin-bottom: 8px; }
+#pdfv .pmatch .row { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; font-size: 13px; }
+#pdfv .pmatch .row b { flex: 1; }
+#pdfv .pmlist { max-height: 220px; overflow: auto; }
+#pdfv .psearch { display: inline-flex; align-items: center; gap: 4px; }
+#pdfv .psearch input { width: 170px; padding: 3px 7px; }
+#pdfv .phits { font-size: 12px; color: var(--muted); min-width: 44px; text-align: right; font-variant-numeric: tabular-nums; }
+#pdfv .phl { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+#pdfv .phit { position: absolute; background: rgba(255, 200, 0, .38); border-radius: 2px; mix-blend-mode: multiply; }
+#pdfv .phit.cur { background: rgba(255, 120, 0, .55); outline: 2px solid #ff7a00; }
+#pdfv .ppara.lv1 { background: color-mix(in srgb, var(--accent) 9%, transparent); }
+#pdfv .ppara.lv2 { background: color-mix(in srgb, var(--accent) 17%, transparent); }
+#pdfv .ppara.lv3 { background: color-mix(in srgb, var(--accent) 30%, transparent); }
+#pdfv .ppara.flash { outline: 2px solid var(--accent); }
+@media (max-width: 900px) { #pdfv .pside { position: absolute; left: 0; top: 0; bottom: 0; z-index: 6; box-shadow: 4px 0 14px rgba(0,0,0,.25); } }
+#pdfv .pbar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--line); flex-wrap: wrap; font-size: 13px; }
+#pdfv .pbar .ttl { flex: 1; min-width: 160px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#pdfv .pbody { flex: 1; min-width: 0; overflow: auto; overflow-y: scroll; background: #6b6f76; padding: 12px; position: relative; outline: none; }
+#pdfv .pscroll { display: flex; gap: 14px; align-items: flex-start; min-width: min-content; }
+#pdfv .ppages { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+#pdfv .ppage { position: relative; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.3); flex: none; }
+#pdfv .ppage canvas { display: block; }
+#pdfv .pmark { position: absolute; z-index: 2; width: 5px; height: 2.4em; border-radius: 3px; background: var(--note); }
+#pdfv .pmark.hov, #pdfv .pnote.hov .note { outline: 2px solid var(--note); }
+#pdfv .players { position: absolute; inset: 0; z-index: 1; }
+#pdfv .ppara { position: absolute; box-sizing: content-box; padding: 3px; margin: -3px; border-radius: 3px; }
+#pdfv .ppara.hov { outline: 1px solid color-mix(in srgb, var(--note) 55%, transparent); }
+#pdfv .ppara.hov:not(.lv1):not(.lv2):not(.lv3) { background: color-mix(in srgb, var(--note) 12%, transparent); }
+#pdfv .pplus { display: none; position: absolute; right: calc(100% - 1px); top: 0; white-space: nowrap; font-size: 12px; padding: 1px 7px;
+  border: 1px solid var(--note); border-radius: 4px; background: var(--panel); color: var(--note); cursor: pointer; }
+#pdfv .ppara.hov .pplus { display: block; }
+#pdfv .pnotes { position: relative; flex: none; width: 300px; }
+#pdfv .pnote { position: absolute; left: 0; right: 0; max-height: 420px; overflow: auto; }
+#pdfv .pnote .note { margin: 0; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+#pdfv .pnote .nhead a { cursor: pointer; margin-left: auto; }
+#pdfv .pnotesel { width: auto; max-width: 160px; padding: 3px 6px; font-size: 13px; }
+@media (max-width: 760px) { #pdfv .pnotes { width: 190px; } }
+#modal { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: none; align-items: flex-start; justify-content: center; z-index: 20; padding: 60px 16px; overflow-y: auto; }
+#modal.on { display: flex; }
+#modal .box { background: var(--panel); border-radius: 10px; max-width: 760px; width: 100%; padding: 18px 20px; box-shadow: 0 10px 40px rgba(0,0,0,.25); }
+#modal .box h3 { margin: 0 0 8px; font-size: 15px; }
+
+/* Graph tab: citation network and lineage */
+.gwrap { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 14px; align-items: start; }
+.graph { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: auto; min-height: 300px; }
+.graph svg { display: block; }
+.graph svg:active { cursor: grabbing; }
+.ginfo { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; font-size: 14px;
+  position: sticky; top: 70px; max-height: calc(100vh - 90px); overflow-y: auto; }
+.ginfo .gtitle { font-weight: 600; margin-bottom: 2px; }
+.ginfo .lbl { margin-top: 10px; }
+.ginfo ul { margin: 0; padding-left: 18px; }
+.ginfo .actions { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+/* opacity rather than stroke-opacity, so the arrowheads (markers) fade with their link */
+.glink { stroke: var(--muted); opacity: .5; stroke-width: 1.1; fill: none; }
+.glink.pdf { stroke-dasharray: 4 3; }
+.glink.out { opacity: .25; stroke-dasharray: 1.5 3; }
+.glink.hot { stroke: var(--accent); opacity: 1; stroke-width: 1.8; }
+.glink.faded { opacity: .06; }
+.garrowhead { fill: var(--muted); }
+.gnode { cursor: pointer; }
+.gnode circle { stroke: var(--panel); stroke-width: 1.5; }
+.gnode.norefs circle { fill: var(--panel); stroke-width: 2.5; }
+.gnode.out circle { fill: var(--panel); stroke: var(--muted); stroke-dasharray: 2 2; stroke-width: 1.3; }
+.gnode.sel circle { stroke: var(--ink); stroke-width: 2.5; }
+.gnode.dim { opacity: .2; }
+.gnode.faded { opacity: .15; }
+.gnode text { font-size: 11px; fill: var(--ink); paint-order: stroke; stroke: var(--panel); stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
+.gnode.out text { fill: var(--muted); }
+.gaxis line { stroke: var(--line); }
+.gaxis text, .gcolhead { font-size: 11px; fill: var(--muted); }
+.gcolhead { text-transform: uppercase; letter-spacing: .05em; }
+.glegend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); margin: 0 0 10px; align-items: center; }
+.glegend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+.glegend i.ring { border: 2px solid var(--muted); width: 11px; height: 11px; }
+.glegend i.outdot { border: 1.3px dashed var(--muted); width: 10px; height: 10px; }
+.glegend svg { margin-right: 5px; vertical-align: middle; }
+@media (max-width: 900px) { .gwrap { grid-template-columns: 1fr; } .ginfo { position: static; max-height: none; } }
+
+@media (max-width: 900px) {
+  header.top { position: static; padding: 10px 16px; gap: 10px; }
+  .stats { margin-left: 0; width: 100%; }
+  .layout { grid-template-columns: 1fr; }
+  aside { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+  main { padding: 16px; }
+  dl.prof { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1 id="app-title">Lit Review Explorer</h1>
+  <nav class="tabs" id="tabs"></nav>
+  <div class="stats" id="stats"></div>
+</header>
+<div id="root"></div>
+<div id="modal"></div>
+<div id="pdfv"></div>
+
+<!-- Load data.js and notes.js with a unique query string so the browser never shows a stale cached copy after a rebuild. -->
+<script>['data.js', 'notes.js'].forEach(f => document.write('<script src="' + f + '?t=' + Date.now() + '"><\/script>'));</script>
+<script>
+(() => {
+const D = window.LIT_DATA;
+if (D.project) { document.title = D.project.name; document.getElementById('app-title').textContent = D.project.name; }
+const root = document.getElementById('root');
+if (!D) {
+  root.innerHTML = '<main><p class="empty">No data yet. Run <code>python scripts/build_db.py</code> and refresh.</p></main>';
+  return;
+}
+
+// ---------- data prep ----------
+const LABELS = {};
+const CATS = D.taxonomy.categories;
+CATS.forEach(c => c.labels.forEach(l => LABELS[l.id] = { ...l, category: c.name }));
+const LEVELS = D.taxonomy.levels;
+const FUNCTIONS = D.taxonomy.functions || [];
+const FN = Object.fromEntries(FUNCTIONS.map(f => [f.id, f]));
+const SECTION_TYPES = D.taxonomy.section_types || [];
+const STY = Object.fromEntries(SECTION_TYPES.map(t => [t.id, t]));
+const FIELDS = (D.fields && D.fields.fields) || [];
+const PAPER = {}, PARAS = [], FINDINGS = [];
+D.papers.forEach((paper, pi) => {
+  paper.idx = pi;
+  paper.short = shortName(paper);
+  PAPER[paper.id] = paper;
+  paper.pmap = {};
+  paper.paragraphs.forEach((para, i) => {
+    para.paper = paper; para.i = i;
+    para.lmap = Object.fromEntries(para.labels.map(x => [x.l, x.v]));
+    para.lower = para.text.toLowerCase();
+    paper.pmap[para.id] = para;
+    PARAS.push(para);
+  });
+  paper.fmap = {};
+  paper.findings.forEach(f => {
+    f.paper = paper;
+    f.lower = [f.statement, f.value, f.context].join(' ').toLowerCase();
+    paper.fmap[f.id] = f;
+    FINDINGS.push(f);
+  });
+});
+const SUMMARY = Object.fromEntries(D.summaries.map(s => [s.label, s]));
+const JOURNALS = [...new Set(D.papers.map(p => p.journal).filter(Boolean))].sort();
+const FACETS = FIELDS.filter(f => f.facet).map(f => ({
+  ...f, values: f.options || [...new Set(D.papers.flatMap(p => [].concat(p.profile?.[f.id] ?? [])).filter(Boolean))].sort(),
+}));
+
+function shortName(p) {
+  const a = p.authors && p.authors[0];
+  if (a) {
+    const last = a.includes(',') ? a.split(',')[0] : a.split(' ').slice(-1)[0];
+    return `${last}${p.authors.length > 1 ? ' et al.' : ''}${p.year ? ` (${p.year})` : ''}`;
+  }
+  return p.title.length > 50 ? p.title.slice(0, 48) + '…' : p.title;
+}
+
+// ---------- state (kept in the URL hash so a refresh after a rebuild keeps your filters) ----------
+const DEFAULT = {
+  view: 'paragraphs', sel: [], sty: [], mode: 'any', min: 2, paper: '', q: '', sort: 'relevance', noise: false,
+  pf: { y0: '', y1: '', venue: '', cites: '', facets: {} },
+  fkind: '', fev: '', cstat: '', refIn: 'all', refMin: 1, rsort: 'gap', refDir: 'all', rscreen: '', psort: 'year', pdir: -1, open: '',
+  gfocus: '', gdepth: 2, gout: false, gsize: 'local', ggaps: 0, gcolor: 'relevance',  // Graph tab; gfocus = paper whose lineage is shown
+  like: '', simOther: 0,  // like = 'paper_id:p012' shows the paragraphs most similar to it
+  notes: false, noted: false,  // notes = show my notes under the cards; noted = only items with a note of mine
+};
+let S = structuredClone(DEFAULT);
+try {
+  const h = JSON.parse(decodeURIComponent(location.hash.slice(1)) || '{}');
+  Object.assign(S, h, { pf: { ...DEFAULT.pf, ...(h.pf || {}), facets: { ...(h.pf?.facets || {}) } } });
+} catch (e) {}
+S.sel = S.sel.filter(id => LABELS[id]);
+delete S.fn;  // the paragraph-function filter was replaced by the section-type filter (1.7.0)
+let limit = 100, pfOpen = false, modal = null;
+const expanded = new Set();
+const bibOpen = new Set();  // cards (and paper details) that show their BibTeX
+
+function set(patch, keepLimit) {
+  if (!('like' in patch) && !('simOther' in patch)) patch = { ...patch, like: '' };  // any other change leaves the similar list
+  Object.assign(S, patch);
+  if (!keepLimit) limit = 100;
+  history.replaceState(null, '', '#' + encodeURIComponent(JSON.stringify(S)));
+  render();
+}
+function setPath(path, value) {
+  const keys = path.split('.');
+  let o = S;
+  keys.slice(0, -1).forEach(k => o = o[k] ??= {});
+  o[keys.at(-1)] = value;
+  set({});
+}
+
+// ---------- my notes (data/notes/<paper_id>.json, saved through scripts/serve.py; see scripts/notes.py) ----------
+// A note belongs to a paper ('paper'), a paragraph ('p012') or a finding ('f03'). The same note can show in several
+// places (a panel), e.g. a paper note under any card of that paper; a panel id is '<host>><paper_id>:<target>'.
+const NOTES = window.LIT_NOTES || {};
+const CAN_SAVE = location.protocol.startsWith('http');
+const panelOpen = new Map();  // panel id -> shown or hidden by the user; otherwise "Show my notes" decides
+const drafts = new Map();     // panel id -> text in its open editor
+function noteOf(pid, t) {
+  const n = NOTES[pid];
+  return !n ? null : t === 'paper' ? n.paper || null : n[t[0] === 'p' ? 'paragraphs' : 'findings']?.[t] || null;
+}
+const noteLower = (pid, t) => (noteOf(pid, t)?.text || '').toLowerCase();
+const noteCount = () => Object.values(NOTES).reduce((s, n) => s + (n.paper ? 1 : 0)
+  + Object.keys(n.paragraphs || {}).length + Object.keys(n.findings || {}).length, 0);
+const panelId = (host, pid, t) => `${host}>${pid}:${t}`;
+function parsePanel(id) {
+  const [pid, t] = id.slice(id.lastIndexOf('>') + 1).split(':');
+  return { pid, t };
+}
+const isShown = (id, auto) => {
+  const { pid, t } = parsePanel(id);
+  return drafts.has(id) || (panelOpen.has(id) ? panelOpen.get(id) : auto && !!noteOf(pid, t));
+};
+const isDirty = id => { const { pid, t } = parsePanel(id); return (drafts.get(id) || '').trim() !== (noteOf(pid, t)?.text || ''); };
+
+// The button that opens a note under a card: "Add note" or "Note ✓" (it exists).
+function noteBtn(host, pid, t, auto) {
+  const n = noteOf(pid, t), id = panelId(host, pid, t), paper = t === 'paper';
+  if (!n && !CAN_SAVE) return '';
+  const what = paper ? 'paper note' : 'note';
+  const label = n ? (paper ? 'Paper note ✓' : 'Note ✓') : `Add ${what}`;
+  const tip = n ? `You have a ${what} here (edited ${n.updated.slice(0, 10)}). Click to ${isShown(id, auto) ? 'hide' : 'show'} it.`
+    : paper ? 'Write a note about the whole paper' : `Write a note about this ${t[0] === 'p' ? 'paragraph' : 'finding'}`;
+  return `<button class="linkbtn ${n ? 'hasnote' : ''}" data-act="note" data-id="${esc(id)}" data-auto="${auto ? 1 : 0}" title="${esc(tip)}">${label}</button>`;
+}
+// The note itself: rendered text with Edit / Delete, or the editor.
+function notePanel(host, pid, t, auto, withPaper, extra = '') {
+  const id = panelId(host, pid, t);
+  if (!isShown(id, auto)) return '';
+  const n = noteOf(pid, t), pp = PAPER[pid];
+  const title = t === 'paper' ? `My note on the paper${withPaper && pp ? ' ' + esc(pp.short) : ''}`
+    : `My note on ${t[0] === 'p' ? 'paragraph' : 'finding'} ${esc(t)}`;
+  const head = `<div class="nhead"><b>${title}</b>${n ? `<span>edited ${esc(n.updated.slice(0, 10))}</span>` : ''}${extra}`;
+  if (drafts.has(id)) {
+    return `<div class="note">${head}</div>
+      <textarea data-note-edit="${esc(id)}" placeholder="Your note. Markdown works (**bold**, - lists), and so do references like [paper_id:p012].">${esc(drafts.get(id))}</textarea>
+      <div class="actions"><button class="btn" data-act="notesave" data-id="${esc(id)}">Save</button>
+        <button class="linkbtn" data-act="notecancel" data-id="${esc(id)}">Cancel</button>
+        <span class="sub">Ctrl+Enter saves, Esc cancels</span></div></div>`;
+  }
+  if (!n) return '';
+  return `<div class="note">${head}
+      ${CAN_SAVE ? `<button class="linkbtn" data-act="noteedit" data-id="${esc(id)}">Edit</button>
+        <button class="linkbtn danger" data-act="notedel" data-id="${esc(id)}">Delete</button>` : '<span title="Editing needs the app server: open the app with open_app.bat">read-only</span>'}
+    </div>${renderMd(n.text)}</div>`;
+}
+// A paper note shown once above a list (one paper) or under the first card of each paper (mixed lists).
+function paperNoteTop(pid) {
+  return S.notes && noteOf(pid, 'paper') ? `<div class="paper-note">${notePanel('top', pid, 'paper', true, true)}</div>` : '';
+}
+function firstOfPaper(onePaper = !!S.paper) {  // onePaper: the list shows one paper, whose note is at the top instead
+  const seen = new Set();
+  return pid => S.notes && !onePaper && !seen.has(pid) && !!seen.add(pid);
+}
+function focusEditor(id) {  // call after render()
+  const el = document.querySelector(`textarea[data-note-edit="${CSS.escape(id)}"]`);
+  if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+}
+async function saveNote(id, text) {
+  const { pid, t } = parsePanel(id);
+  try {
+    if (!CAN_SAVE) throw new Error('Saving notes needs the app server. Open the app with open_app.bat.');
+    const r = await fetch('/api/note', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ paper: pid, target: t, text }) });
+    const res = await r.json().catch(() => null);
+    if (!r.ok || !res) throw new Error(res?.error || (r.status === 404 || r.status === 501
+      ? 'The running server is an older version that cannot save notes. Close the "Lit review server" window and start open_app.bat again.'
+      : `Server error ${r.status}.`));
+    const n = NOTES[pid] ||= {};
+    if (t === 'paper') { if (res.note) n.paper = res.note; else delete n.paper; }
+    else {
+      const sec = n[t[0] === 'p' ? 'paragraphs' : 'findings'] ||= {};
+      if (res.note) sec[t] = res.note; else delete sec[t];
+    }
+    drafts.delete(id);
+    if (!res.note) for (const k of [...panelOpen.keys()]) if (k.endsWith('>' + pid + ':' + t)) panelOpen.delete(k);
+    render();
+  } catch (err) {
+    modal = { error: err.message }; renderModal();
+  }
+}
+function requestSave(id) {
+  const { pid, t } = parsePanel(id), text = (drafts.get(id) || '').trim();
+  if (!text && !noteOf(pid, t)) return cancelNote(id);
+  if (!text && !confirm('The note is empty. Delete it?')) return;
+  saveNote(id, text);
+}
+function cancelNote(id) {
+  if (isDirty(id) && !confirm('Discard the changes to this note?')) return;
+  const { pid, t } = parsePanel(id);
+  drafts.delete(id);
+  if (!noteOf(pid, t)) panelOpen.set(id, false);
+  render();
+}
+window.addEventListener('beforeunload', e => {
+  if ([...drafts.keys()].some(isDirty)) { e.preventDefault(); e.returnValue = ''; }
+});
+
+// ---------- helpers ----------
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const terms = () => S.q.toLowerCase().split(/\s+/).filter(Boolean);
+const matchQ = low => terms().every(t => low.includes(t));
+function highlight(text) {
+  const h = esc(text), t = terms();
+  if (!t.length) return h;
+  const re = new RegExp('(' + t.map(x => esc(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'gi');
+  return h.replace(re, '<mark>$1</mark>');
+}
+const pips = v => `<span class="pips v${v}" title="${esc(LEVELS[v]?.name || v)}"><i></i><i></i><i></i></span>`;
+const fmt = (v, d = 0) => v == null || v === '' ? '–' : (typeof v === 'number' ? v.toFixed(d) : esc(v));
+const labelName = id => LABELS[id]?.name || id;
+const doiLink = doi => doi ? `<a href="https://doi.org/${esc(doi)}" target="_blank" rel="noopener">DOI</a>` : '';
+
+function paperPass(p) {
+  const f = S.pf;
+  if (S.paper && p.id !== S.paper) return false;
+  if (f.y0 && (p.year || 0) < +f.y0) return false;
+  if (f.y1 && (p.year || 9999) > +f.y1) return false;
+  if (f.venue && p.journal !== f.venue) return false;
+  if (f.cites && (p.metrics?.cited_by ?? 0) < +f.cites) return false;
+  for (const [k, v] of Object.entries(f.facets || {})) {
+    if (!v) continue;
+    const val = p.profile?.[k];
+    if (Array.isArray(val) ? !val.includes(v) : val !== v) return false;
+  }
+  return true;
+}
+const pfActive = () => [S.pf.y0, S.pf.y1, S.pf.venue, S.pf.cites, ...Object.values(S.pf.facets || {})].filter(Boolean).length;
+
+function labelMatch(lmap, min) {
+  if (!S.sel.length) return true;
+  const hit = id => (lmap[id] || 0) >= min;
+  return S.mode === 'all' ? S.sel.every(hit) : S.sel.some(hit);
+}
+
+function downloadFile(name, text, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function downloadCSV(name, header, rows) {
+  const cell = v => { const s = Array.isArray(v) ? v.join('; ') : String(v ?? ''); return /[",\n;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  downloadFile(name, '﻿' + [header, ...rows].map(r => r.map(cell).join(',')).join('\r\n'), 'text/csv;charset=utf-8');
+}
+
+// markdown-lite with citable references: [paper_id:p012] / [paper_id:f03,p014]
+const REF_RE = /\[([a-z0-9-]+):((?:[pf]\d+)(?:\s*,\s*[pf]\d+)*)\]/g;
+function refChip(pid, ids) {
+  const p = PAPER[pid];
+  return `<span class="ref">${esc(p ? p.short : pid)} ${ids.split(/\s*,\s*/).map(x =>
+    `<button data-act="openref" data-p="${esc(pid)}" data-x="${esc(x)}">${esc(x)}</button>`).join(' ')}</span>`;
+}
+// [note:paper_id:p012] / [note:paper_id:paper]: one of the user's own notes, cited in an answer or summary written
+// with --with-notes. Shown in the note colour; click opens the note.
+const NOTE_RE = /\[note:([a-z0-9-]+):(paper|[pf]\d+)\]/g;
+function noteRefChip(pid, t) {
+  const what = t === 'paper' ? 'paper note' : 'note on ' + t;
+  return `<span class="ref noteref"><button data-act="opennote" data-p="${esc(pid)}" data-t="${esc(t)}" title="Your own note (not a source)">✎ ${esc(PAPER[pid]?.short || pid)} · ${esc(what)}</button></span>`;
+}
+const usesNotes = text => new RegExp(NOTE_RE.source).test(text || '');
+// Badges for an answer or summary written with the user's notes: "uses your notes", and notes changed since.
+function notesBadges(item, text) {
+  if (!item.with_notes && !usesNotes(text)) return '';
+  const ch = item.notes_changed || [];
+  return ` <span class="badge note" title="Written with your own notes, in a separate section; they are not used as evidence">uses your notes</span>${
+    ch.length ? ` <span class="badge warn" title="${esc(ch.map(c => c.ref + (c.deleted ? ' (deleted)' : ' (edited)')).join(', '))}">${ch.length} of your notes changed since</span>` : ''}`;
+}
+function inline(s) {
+  return s.replace(NOTE_RE, (m, pid, t) => noteRefChip(pid, t))
+    .replace(REF_RE, (m, pid, ids) => refChip(pid, ids))
+    .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+    .replace(/(^|[\s(])\*([^*\s][^*]*?)\*(?=[\s).,;:]|$)/g, '$1<i>$2</i>')
+    .replace(/`([^`]+)`/g, '<code>$1</code>');
+}
+function renderMd(text) {
+  let html = '', list = null, para = [];
+  const flushPara = () => { if (para.length) { html += `<p>${inline(para.join(' '))}</p>`; para = []; } };
+  const closeList = () => { if (list) { html += `</${list}>`; list = null; } };
+  for (const ln of esc(text || '').split(/\r?\n/)) {
+    let m;
+    if (!ln.trim()) { flushPara(); closeList(); continue; }
+    if ((m = ln.match(/^(#{1,4})\s+(.*)/))) { flushPara(); closeList(); html += `<h${m[1].length > 2 ? 4 : 3}>${inline(m[2])}</h${m[1].length > 2 ? 4 : 3}>`; continue; }
+    const ul = ln.match(/^\s*[-*•]\s+(.*)/), ol = ln.match(/^\s*\d+[.)]\s+(.*)/);
+    if (ul || ol) {
+      flushPara();
+      const t = ul ? 'ul' : 'ol';
+      if (list !== t) { closeList(); html += `<${t}>`; list = t; }
+      html += `<li>${inline((ul || ol)[1])}</li>`;
+      continue;
+    }
+    closeList();
+    para.push(ln.trim());
+  }
+  flushPara(); closeList();
+  return `<div class="md">${html}</div>`;
+}
+
+// ---------- layout ----------
+const VIEWS = [['paragraphs', 'Paragraphs'], ['findings', 'Findings'], ['papers', 'Papers'], ['topics', 'Topics'],
+  ['references', 'References & gaps'], ['graph', 'Graph'], ['ask', 'Ask'], ['notes', 'Notes'], ['matrix', 'Matrix'], ['years', 'Years'], ['candidates', 'Candidates'], ['taxonomy', 'Taxonomy']];
+
+function render() {
+  document.getElementById('tabs').innerHTML = VIEWS.map(([k, n]) =>
+    `<button data-act="view" data-v="${k}" class="${S.view === k ? 'on' : ''}">${n}</button>`).join('');
+  const labeled = D.papers.filter(p => p.labeled).length;
+  document.getElementById('stats').textContent =
+    `${D.papers.length} papers (${labeled} labeled) · ${PARAS.length} paragraphs · ${FINDINGS.length} findings${noteCount() ? ` · ${noteCount()} notes` : ''} · built ${D.generated.slice(0, 16).replace('T', ' ')}${D.version ? ` · v${D.version}` : ''}`;
+  ({ paragraphs: viewParagraphs, findings: viewFindings, papers: viewPapers, topics: viewTopics, references: viewReferences, graph: viewGraph,
+     ask: viewAsk, notes: viewNotes, matrix: viewMatrix, years: viewYears, candidates: viewCandidates, taxonomy: viewTaxonomy })[S.view]();
+  renderModal();
+  readerSync();
+}
+
+const seg = (key, opts) => `<div class="seg">${opts.map(([v, n]) =>
+  `<button data-act="set" data-k="${key}" data-v="${v}" class="${String(S[key]) === String(v) ? 'on' : ''}">${n}</button>`).join('')}</div>`;
+
+function paperFilters() {
+  const n = pfActive();
+  const paperOpts = D.papers.map(p => `<option value="${esc(p.id)}" ${S.paper === p.id ? 'selected' : ''}>${esc(p.short)}</option>`).join('');
+  const facet = f => `<div class="ctl"><label>${esc(f.name)}</label><select data-bind="pf.facets.${f.id}">
+      <option value="">Any</option>${f.values.map(v => `<option ${S.pf.facets[f.id] === v ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></div>`;
+  return `<div class="ctl"><label>Paper</label><select data-bind="paper"><option value="">All papers</option>${paperOpts}</select></div>
+    <details class="pf" ${n || pfOpen ? 'open' : ''}><summary>Filter papers by details${n ? `<span class="pfcount">${n}</span>` : ''}</summary>
+      <div class="ctl"><label>Year</label><div class="row">
+        <input type="number" placeholder="from" value="${esc(S.pf.y0)}" data-bind="pf.y0">
+        <input type="number" placeholder="to" value="${esc(S.pf.y1)}" data-bind="pf.y1"></div></div>
+      <div class="ctl"><label>Journal</label><select data-bind="pf.venue"><option value="">Any</option>
+        ${JOURNALS.map(j => `<option ${S.pf.venue === j ? 'selected' : ''}>${esc(j)}</option>`).join('')}</select></div>
+      <div class="ctl"><label>Cited at least</label><input type="number" min="0" placeholder="e.g. 50" value="${esc(S.pf.cites)}" data-bind="pf.cites"></div>
+      ${FACETS.map(facet).join('')}
+      ${n ? '<button class="linkbtn" data-act="clearpf">Clear paper filters</button>' : ''}
+    </details>`;
+}
+
+function labelList(counts, hint) {
+  return `${S.sel.length > 1 && hint !== 'topic' ? `<div class="ctl"><label>Selected labels must</label>${seg('mode', [['any', 'match any'], ['all', 'match all']])}</div>` : ''}
+    ${CATS.map(c => `<div class="cat"><h3>${esc(c.name)}</h3>${c.labels.map(l => {
+      const n = counts[l.id] || 0;
+      const mark = hint === 'topic' && SUMMARY[l.id] ? ' ✎' : '';
+      return `<button class="lab ${S.sel.includes(l.id) ? 'on' : ''} ${n ? '' : 'zero'}" data-act="${hint === 'topic' ? 'topic' : 'toggle'}" data-l="${l.id}" title="${esc(l.description)}">
+        <span>${esc(l.name)}</span><span class="n">${n}${mark}</span></button>`;
+    }).join('')}</div>`).join('')}
+    ${hint === 'topic' ? '<p class="sub" style="margin-top:14px">Count = papers with the label at level ≥ 2. ✎ = summary written.</p>'
+      : '<p class="sub" style="margin-top:14px">Click a label to select it. Ctrl/⌘-click adds it to the selection.</p>'}`;
+}
+
+function layout(side, body, wide) {
+  root.innerHTML = `<div class="layout"><aside>${side}</aside><main class="${wide ? 'wide' : ''}">${body}</main></div>`;
+}
+const searchBox = ph => `<div class="ctl"><label>Search</label><input type="search" id="q" placeholder="${esc(ph)}" value="${esc(S.q)}"></div>`;
+const clearAll = () => (S.sel.length || S.sty.length || S.q || S.paper || pfActive()) ? '<p><button class="linkbtn" data-act="clear">Clear all filters</button></p>' : '';
+
+// ---------- BibTeX (scripts/bibtex.py) ----------
+const bibBtn = (host, pp) => pp.bibtex ? `<button class="linkbtn" data-act="bib" data-k="${esc(host)}" title="Show the BibTeX reference of this paper">${bibOpen.has(host) ? 'Hide BibTeX' : 'BibTeX'}</button>` : '';
+function bibPanel(host, pp) {
+  if (!pp.bibtex || !bibOpen.has(host)) return '';
+  return `<div class="bib"><pre>${esc(pp.bibtex)}</pre>
+    ${pp.bib_missing?.length ? `<div class="sub">Incomplete: no ${esc(pp.bib_missing.join(', '))} known yet${pp.labeled ? '' : ' (this paper is not labeled)'}.</div>` : ''}
+    <div class="actions"><button class="linkbtn" data-act="bibcopy" data-p="${esc(pp.id)}">Copy BibTeX</button></div></div>`;
+}
+
+// ---------- paragraphs ----------
+// Top right of paragraph and finding cards: citations, citations per year, journal AIP
+function metaRight(pp) {
+  const m = pp.metrics, cites = m?.cited_by != null
+    ? `<span class="cites" title="OpenAlex citations (fetched ${esc((m.fetched_at || '').slice(0, 10))}); per year since publication">${fmt(m.cited_by)} cites · ${fmt(m.cites_per_year, 1)} cites/year</span>`
+    : '';
+  const aip = aipBadge(pp);
+  return cites || aip ? `<span class="mright">${cites}${aip}</span>` : '';
+}
+// Journal AIP badge (scripts/aip.py): green / yellow / red by the thresholds in project.yaml, purple ? if unknown
+function aipBadge(pp) {
+  const cfg = D.project?.aip;
+  if (!cfg?.file) return '';
+  const a = pp.aip;
+  if (!a) return `<span class="aip na" title="Journal not found in the AIP list">AIP ?</span>`;
+  const c = a.aip >= (cfg.green ?? 75) ? 'hi' : a.aip >= (cfg.yellow ?? 50) ? 'mid' : 'lo';
+  return `<span class="aip ${c}" title="${esc(a.journal)}: AIP ${a.aip.toFixed(1)} (${a.year})">AIP ${a.aip.toFixed(1)}</span>`;
+}
+// Section number and type of a paragraph ("3.2.1 · Results"), the first thing on a card.
+function secTag(q) {
+  if (!q || !(q.sno || q.sty)) return '';
+  const name = STY[q.sty]?.name || q.sty, auto = q.paper?.outline_src === 'auto';
+  const tip = `${q.sno ? q.sno + ' ' : ''}${q.section}${name ? ' (' + name + ')' : ''}${auto ? '. Automatic guess; not yet checked by the labeler' : ''}`;
+  return `<span class="secno ${S.sty.includes(q.sty) ? 'sel' : ''}" data-act="styonly" data-f="${esc(q.sty)}" title="${esc(tip + '. Click to show only this section type')}">${esc([q.sno, name].filter(Boolean).join(' · '))}</span>`;
+}
+// opts: score (similarity), paperNote (show the paper note under this card when "Show my notes" is on)
+function card(p, opts = {}) {
+  const key = p.paper.id + ':' + p.id, pid = p.paper.id, score = opts.score;
+  const chips = p.labels.slice().sort((a, b) => b.v - a.v).map(x =>
+    `<span class="chip ${S.sel.includes(x.l) ? 'sel' : ''}" data-act="only" data-l="${x.l}" title="${esc(labelName(x.l) + ' · level ' + x.v + (x.n ? ': ' + x.n : ''))}">${esc(labelName(x.l))} ${pips(x.v)}</span>`).join('');
+  let before = '', after = '';
+  if (expanded.has(key)) {
+    const c = q => q ? `<div class="ctx"><small>${q.id} · ${esc(q.section)}</small>${esc(q.text)}</div>` : '';
+    before = c(p.paper.paragraphs[p.i - 1]); after = c(p.paper.paragraphs[p.i + 1]);
+  }
+  const pdf = pdfLink(p.paper, p.page, `Open PDF p.${p.page}`);
+  return `<article class="card ${p.kind} ${p.noise ? 'noise' : ''}" id="para-${esc(key)}">
+    ${before}
+    <div class="meta">${secTag(p)}${score != null ? `<span class="simscore" title="Cosine similarity of the embeddings: same topic, not necessarily the same claim">${score.toFixed(2)}</span>` : ''}<span class="paper" data-act="paper" data-p="${esc(p.paper.id)}" title="${esc(p.paper.title)}">${esc(p.paper.short)}</span>
+      ${p.fn ? `<span class="fn" title="${esc(FN[p.fn]?.description || '')}">${esc(FN[p.fn]?.name || p.fn)}</span>` : ''}
+      <span>${esc(p.section)}</span><span>p.${p.page}</span><code>${p.id}</code>${p.kind !== 'text' ? `<span>${p.kind}</span>` : ''}${p.noise ? '<span>noise</span>' : ''}${metaRight(p.paper)}</div>
+    <p class="text">${highlight(p.text)}</p>
+    ${chips ? `<div class="chips">${chips}</div>` : '<div class="sub">no labels</div>'}
+    <div class="actions">
+      <button class="linkbtn" data-act="ctx" data-k="${esc(key)}">${expanded.has(key) ? 'Hide' : 'Show'} context</button>
+      <button class="linkbtn" data-act="copy" data-k="${esc(key)}">Copy ref</button>
+      ${p.paper.labeled && !p.noise ? `<button class="linkbtn danger" data-act="del" data-k="${esc(key)}" title="Mark as nonsense: hidden everywhere, can be restored">Delete</button>` : ''}
+      ${p.deleted ? `<button class="linkbtn" data-act="restore" data-k="${esc(key)}" title="Undo the delete and put its labels back">Restore</button>` : ''}
+      ${p.sim?.length && !p.noise ? `<button class="linkbtn" data-act="similar" data-k="${esc(key)}" title="Other paragraphs ranked by embedding similarity">Similar</button>` : ''}
+      ${bibBtn(key, p.paper)}
+      ${noteBtn(key, pid, p.id, S.notes)}${noteBtn(key, pid, 'paper', !!opts.paperNote)}
+      ${pdf}
+    </div>
+    ${bibPanel(key, p.paper)}
+    ${notePanel(key, pid, p.id, S.notes)}${notePanel(key, pid, 'paper', !!opts.paperNote, true)}
+    ${after}
+  </article>`;
+}
+
+const notesToggle = () => `<button class="btn ${S.notes ? 'on' : ''}" data-act="notesall" title="Show your notes under the cards (a paper note once per paper)">${S.notes ? '✓ ' : ''}Show my notes</button>`;
+const notedCheck = what => `<label class="check" style="margin-bottom:6px"><input type="checkbox" data-bind="noted" ${S.noted ? 'checked' : ''}> only ${what} with a note of mine</label>`;
+
+function sectionFilter(pre) {
+  if (!SECTION_TYPES.length) return '';
+  const counts = {};
+  pre.forEach(p => { if (p.sty) counts[p.sty] = (counts[p.sty] || 0) + 1; });
+  return `<div class="ctl"><label>Section type ${S.sty.length ? '<button class="linkbtn" data-act="styclear" style="float:right;text-transform:none;letter-spacing:0">any</button>' : ''}</label>
+    <div class="chips">${SECTION_TYPES.map(t => `<span class="chip ${S.sty.includes(t.id) ? 'sel' : ''} ${counts[t.id] ? '' : 'zero'}" data-act="sty" data-f="${t.id}"
+      title="${esc(t.description)}">${esc(t.name)} <span class="sub">${counts[t.id] || 0}</span></span>`).join('')}</div></div>`;
+}
+
+function viewParagraphs() {
+  const pre = PARAS.filter(p => paperPass(p.paper) && (!p.noise || S.noise) && (!S.noted || noteOf(p.paper.id, p.id))
+    && matchQ(p.lower + '\n' + noteLower(p.paper.id, p.id)));
+  const base = pre.filter(p => !S.sty.length || S.sty.includes(p.sty));
+  const counts = {};
+  base.forEach(p => p.labels.forEach(x => { if (x.v >= S.min) counts[x.l] = (counts[x.l] || 0) + 1; }));
+  const side = searchBox('words in paragraph…')
+    + `<div class="ctl"><label>Minimum importance</label>${seg('min', [[1, '1+ mentioned'], [2, '2+ discussed'], [3, '3 central']])}</div>`
+    + sectionFilter(pre.filter(p => labelMatch(p.lmap, S.min)))
+    + paperFilters()
+    + `<label class="check" style="margin-bottom:6px"><input type="checkbox" data-bind="noise" ${S.noise ? 'checked' : ''}> show noise paragraphs</label>`
+    + notedCheck('paragraphs') + clearAll() + labelList(counts);
+
+  let body;
+  const [likePaper, likeId] = S.like.split(':');
+  const src = S.like && PAPER[likePaper]?.pmap[likeId];
+  if (src) {
+    const hits = (src.sim || []).map(([g, sc]) => [PARAS[g], sc]).filter(([q]) => q && !q.noise && (!S.simOther || q.paper !== src.paper));
+    const first = firstOfPaper(false);
+    body = `<div class="summary"><span>Paragraphs most similar to <b>${esc(src.paper.short)} ${esc(src.id)}</b></span>
+        <span style="display:inline-flex">${seg('simOther', [[0, 'all papers'], [1, 'other papers only']])}</span>
+        <button class="linkbtn" data-act="set" data-k="like" data-v="">← Back to the list</button><span class="spacer"></span>${notesToggle()}</div>
+      <div class="card-src">${card(src, { paperNote: first(src.paper.id) }).replace('class="card ', 'class="card simsrc ')}</div>
+      <p class="sub" style="margin:0 0 12px">Ranked by embedding similarity (1 = identical meaning). Similar means the same topic, not necessarily the same claim: read before citing. Noise paragraphs are left out.</p>
+      ${hits.map(([q, sc]) => card(q, { score: sc, paperNote: first(q.paper.id) })).join('') || '<p class="empty">No similar paragraphs stored.</p>'}`;
+  } else if (!S.sel.length && !S.q && !S.paper && !S.sty.length && !S.noted) {
+    body = `<p class="empty">Select one or more labels or section types on the left, search for text, or pick a paper to read it paragraph by paragraph.</p>`;
+  } else {
+    const res = base.filter(p => labelMatch(p.lmap, S.min));
+    const score = p => S.sel.reduce((s, id) => s + (p.lmap[id] || 0), 0);
+    // Importance, then journal AIP, citations per year, citations (unknown last), then paper and document order
+    const aipOf = p => p.paper.aip?.aip ?? -1, cpyOf = p => p.paper.metrics?.cites_per_year ?? -1, citesOf = p => p.paper.metrics?.cited_by ?? -1;
+    if (S.sort === 'relevance' && S.sel.length) res.sort((a, b) => score(b) - score(a) || aipOf(b) - aipOf(a)
+      || cpyOf(b) - cpyOf(a) || citesOf(b) - citesOf(a) || a.paper.idx - b.paper.idx || a.i - b.i);
+    const nPapers = new Set(res.map(p => p.paper.id)).size;
+    const sortSeg = S.sel.length ? `<span style="display:inline-flex">${seg('sort', [['relevance', 'by importance'], ['doc', 'document order']])}</span>` : '';
+    const first = firstOfPaper();
+    body = `<div class="summary"><span><b>${res.length}</b> paragraphs in <b>${nPapers}</b> paper${nPapers === 1 ? '' : 's'}</span>${sortSeg}<span class="spacer"></span>${notesToggle()}</div>
+      ${S.paper ? paperNoteTop(S.paper) : ''}
+      ${res.slice(0, limit).map(p => card(p, { paperNote: first(p.paper.id) })).join('') || '<p class="empty">Nothing matches these filters.</p>'}
+      ${res.length > limit ? `<button class="more" data-act="more">Show more (${res.length - limit} left)</button>` : ''}`;
+  }
+  layout(side, body);
+}
+
+// ---------- findings ----------
+function findingCard(f, opts = {}) {
+  const pid = f.paper.id, key = pid + ':' + f.id;
+  const srcs = f.paragraphs.map(x => `<button class="linkbtn" data-act="openref" data-p="${esc(f.paper.id)}" data-x="${esc(x)}">${esc(x)}</button>`).join(' ');
+  return `<article class="card finding">
+    <div class="meta">${secTag(f.paper.pmap[f.paragraphs[0]])}<span class="kind ${esc(f.kind)}">${esc(f.kind)}</span><span class="badge out">${esc(f.evidence)}</span>
+      <span class="paper" data-act="paper" data-p="${esc(f.paper.id)}" title="${esc(f.paper.title)}">${esc(f.paper.short)}</span><code>${esc(f.id)}</code>${metaRight(f.paper)}</div>
+    <p class="stmt">${highlight(f.statement)}</p>
+    ${f.value ? `<div class="value">${highlight(f.value)}</div>` : ''}
+    ${f.context ? `<p class="context">${highlight(f.context)}</p>` : ''}
+    <div class="chips">${f.labels.map(l => `<span class="chip ${S.sel.includes(l) ? 'sel' : ''}" data-act="only" data-l="${l}">${esc(labelName(l))}</span>`).join('')}
+      <span class="srcs">Source: ${srcs}</span>
+      <button class="linkbtn" data-act="copy" data-k="${esc(key)}" style="margin-left:auto">Copy ref</button></div>
+    <div class="actions">${noteBtn(key, pid, f.id, S.notes)}${noteBtn(key, pid, 'paper', !!opts.paperNote)}</div>
+    ${notePanel(key, pid, f.id, S.notes)}${notePanel(key, pid, 'paper', !!opts.paperNote, true)}
+  </article>`;
+}
+function filteredFindings(ignoreLabels) {
+  return FINDINGS.filter(f => paperPass(f.paper) && (!S.noted || noteOf(f.paper.id, f.id)) && matchQ(f.lower + '\n' + noteLower(f.paper.id, f.id))
+    && (!S.fkind || f.kind === S.fkind) && (!S.fev || f.evidence === S.fev)
+    && (ignoreLabels || labelMatch(Object.fromEntries(f.labels.map(l => [l, 3])), 1)));
+}
+function viewFindings() {
+  const base = filteredFindings(true);
+  const counts = {};
+  base.forEach(f => f.labels.forEach(l => counts[l] = (counts[l] || 0) + 1));
+  const evs = [...new Set(FINDINGS.map(f => f.evidence))].sort();
+  const side = searchBox('words in finding…')
+    + `<div class="ctl"><label>Kind</label><select data-bind="fkind"><option value="">All kinds</option>
+        ${['result', 'claim', 'recommendation', 'gap'].map(k => `<option ${S.fkind === k ? 'selected' : ''}>${k}</option>`).join('')}</select></div>
+       <div class="ctl"><label>Evidence</label><select data-bind="fev"><option value="">Any evidence</option>
+        ${evs.map(k => `<option ${S.fev === k ? 'selected' : ''}>${esc(k)}</option>`).join('')}</select></div>`
+    + paperFilters() + notedCheck('findings') + clearAll() + labelList(counts);
+  const res = filteredFindings(false);
+  const first = firstOfPaper();
+  const nPapers = new Set(res.map(f => f.paper.id)).size;
+  const body = FINDINGS.length ? `<div class="summary"><span><b>${res.length}</b> findings from <b>${nPapers}</b> paper${nPapers === 1 ? '' : 's'}</span>
+      <span class="spacer"></span>${notesToggle()}<button class="btn" data-act="csv-findings">Export CSV</button></div>
+    ${S.paper ? paperNoteTop(S.paper) : ''}
+    ${res.slice(0, limit).map(f => findingCard(f, { paperNote: first(f.paper.id) })).join('') || '<p class="empty">No findings match these filters.</p>'}
+    ${res.length > limit ? `<button class="more" data-act="more">Show more (${res.length - limit} left)</button>` : ''}`
+    : '<p class="empty">No findings yet. They are extracted when a paper is labeled.</p>';
+  layout(side, body);
+}
+
+// ---------- papers ----------
+const PCOLS = [
+  ['paper', 'Paper', p => p.short.toLowerCase(), p => `<b>${esc(p.short)}</b><div class="sub">${esc(p.title)}</div>`],
+  ['year', 'Year', p => p.year || 0, p => fmt(p.year), 'num'],
+  ['journal', 'Journal', p => p.journal || '', p => esc(p.journal || '–'), 'txt'],
+  ['cited', 'Cited by', p => p.metrics?.cited_by ?? -1, p => fmt(p.metrics?.cited_by), 'num'],
+  ['cpy', 'Cites/year', p => p.metrics?.cites_per_year ?? -1, p => fmt(p.metrics?.cites_per_year, 1), 'num'],
+  ['fwci', 'FWCI', p => p.metrics?.fwci ?? -1, p => fmt(p.metrics?.fwci, 1), 'num'],
+  ['aip', 'AIP', p => p.aip?.aip ?? -1, p => aipBadge(p) || '–', 'num'],
+  ['jcit', 'Journal 2y cit.', p => p.metrics?.journal_citedness ?? -1, p => fmt(p.metrics?.journal_citedness, 1), 'num'],
+  ['relevance', 'Relevance', p => p.profile?.relevance || '', p => esc(p.profile?.relevance || '–')],
+  ['methods', 'Methods', p => (p.profile?.methods || []).join(), p => esc((p.profile?.methods || []).join(', ') || '–'), 'txt'],
+  ['geo', 'Country', p => (p.profile?.geography || []).join(), p => esc((p.profile?.geography || []).join(', ') || '–')],
+  ['nf', 'Findings', p => p.findings.length, p => p.findings.length, 'num'],
+];
+// Question columns: one question answered for every paper (/ask-all, scripts/columns.py)
+const QCOLS = D.columns || [];
+const QSTATUS = { stated: 'stated in the paper', inferred: 'inferred from the cited paragraphs', not_reported: 'not reported', not_applicable: 'not applicable' };
+const hasValue = a => !!a && (a.status === 'stated' || a.status === 'inferred');
+// Sorting: answers first (numbers as numbers), then not reported / not applicable, then not asked (qRank, in both directions)
+const qRank = (c, p) => { const a = c.answers[p.id]; return hasValue(a) ? 0 : a ? 1 : 2; };
+const qKey = (c, p) => { const a = c.answers[p.id]; return hasValue(a) ? (c.type === 'number' ? a.value : String(a.value).toLowerCase()) : ''; };
+function qCell(c, p, full) {
+  const a = c.answers[p.id];
+  if (!a) return '<span class="sub">not asked yet</span>';
+  const tip = full ? '' : ` title="${esc([QSTATUS[a.status], a.note].filter(Boolean).join(': '))}"`;
+  return `<span${tip}>${hasValue(a) ? esc(a.value) : `<span class="sub">${QSTATUS[a.status]}</span>`}</span>${
+    a.status === 'inferred' ? ' <span class="badge out" title="Not said in so many words; follows from the cited paragraphs">inferred</span>' : ''}${
+    a.outdated ? ' <span class="badge warn" title="The question was changed after this answer">outdated</span>' : ''}${
+    full && a.note ? `<div class="sub">${esc(a.note)}</div>` : ''}${
+    a.paragraphs.length ? `<div><span class="ref">${a.paragraphs.map(x => `<button data-act="openref" data-p="${esc(p.id)}" data-x="${esc(x)}">${esc(x)}</button>`).join(' ')}</span></div>` : ''}`;
+}
+QCOLS.forEach(c => PCOLS.push(['q:' + c.id, esc(c.name), p => qKey(c, p), p => qCell(c, p), 'qcol', c.question + (c.rule ? '\n' + c.rule : ''), p => qRank(c, p)]));
+function topLabels(pp) {
+  const w = {};
+  pp.paragraphs.forEach(p => !p.noise && p.labels.forEach(x => w[x.l] = (w[x.l] || 0) + x.v * x.v));
+  return Object.entries(w).sort((a, b) => b[1] - a[1]).slice(0, 10).map(x => x[0]);
+}
+function paperDetail(pp) {
+  const m = pp.metrics;
+  const prof = FIELDS.map(f => {
+    const v = pp.profile?.[f.id];
+    const s = Array.isArray(v) ? v.join(', ') : v;
+    return `<dt>${esc(f.name)}</dt><dd>${s ? esc(s) : '<span class="sub">–</span>'}</dd>`;
+  }).join('');
+  return `<div style="font-weight:600">${esc(pp.title)}</div>
+    <div class="sub">${esc((pp.authors || []).join('; '))}${pp.venue ? ' · ' + esc(pp.venue) : ''} · <code>${esc(pp.id)}</code>
+      ${pp.labeled ? '' : ' <span class="badge warn">not labeled yet</span>'}
+      ${pp.taxonomy_version && pp.taxonomy_version !== D.taxonomy.version ? ` <span class="badge warn">labeled with taxonomy v${esc(pp.taxonomy_version)}</span>` : ''}</div>
+    ${pp.summary ? `<p>${esc(pp.summary)}</p>` : ''}
+    ${m ? `<p class="sub">OpenAlex: cited by ${fmt(m.cited_by)} · FWCI ${fmt(m.fwci, 2)} (field-normalised; 1 = world average) ·
+       ${m.percentile != null ? `top ${Math.max(1, Math.round((1 - m.percentile) * 100))}% of its field and year` : ''} ·
+       journal 2-yr mean citedness ${fmt(m.journal_citedness, 2)}, h-index ${fmt(m.journal_h)} · fetched ${esc((m.fetched_at || '').slice(0, 10))}</p>`
+       : '<p class="sub">No OpenAlex data yet (run scripts/enrich_openalex.py).</p>'}
+    <dl class="prof">${prof}</dl>
+    ${QCOLS.length ? `<b>Your questions</b><dl class="prof">${QCOLS.map(c => `<dt title="${esc(c.rule || '')}">${esc(c.name)}<div>${esc(c.question)}</div></dt><dd class="qcol">${qCell(c, pp, true)}</dd>`).join('')}</dl>` : ''}
+    <div class="chips">${topLabels(pp).map(id => `<span class="chip" data-act="cell" data-p="${esc(pp.id)}" data-l="${id}">${esc(labelName(id))}</span>`).join('')}</div>
+    ${pp.suggested_labels.length ? `<p class="sub">Suggested new labels: ${pp.suggested_labels.map(s => esc(s.name || s.id)).join(', ')}</p>` : ''}
+    <div class="actions">
+      <button class="linkbtn" data-act="paper" data-p="${esc(pp.id)}">Read all paragraphs</button>
+      <button class="linkbtn" data-act="paperfind" data-p="${esc(pp.id)}">Findings (${pp.findings.length})</button>
+      <button class="linkbtn" data-act="paperrefs" data-p="${esc(pp.id)}">References & gaps</button>
+      <button class="linkbtn" data-act="graph" data-p="${esc(pp.id)}">Citation graph</button>
+      <button class="linkbtn" data-act="gfocus" data-p="${esc(pp.id)}">Lineage</button>
+      ${doiLink(pp.doi)}
+      ${m?.openalex ? `<a href="https://openalex.org/${esc(m.openalex)}" target="_blank" rel="noopener">OpenAlex</a>` : ''}
+      ${pdfLink(pp, 1, 'PDF')}
+      ${bibBtn('papers>' + pp.id, pp)}
+      ${noteBtn('papers', pp.id, 'paper', true)}
+    </div>
+    ${bibPanel('papers>' + pp.id, pp)}
+    ${notePanel('papers', pp.id, 'paper', true)}`;
+}
+function sortedPapers() {
+  const col = PCOLS.find(c => c[0] === S.psort) || PCOLS[1];
+  return D.papers.filter(p => paperPass(p) && matchQ([p.title, p.short, p.summary, (p.authors || []).join(' ')].join(' ').toLowerCase()))
+    .sort((a, b) => { const x = col[2](a), y = col[2](b);
+      const r = col[6] ? col[6](a) - col[6](b) : 0;  // question columns: papers without an answer always last
+      if (r) return r;
+      return (x > y ? 1 : x < y ? -1 : 0) * S.pdir; });
+}
+function viewPapers() {
+  const res = sortedPapers();
+  const side = searchBox('title, author, summary…') + paperFilters() + clearAll();
+  const head = PCOLS.map(c => `<th class="sort ${S.psort === c[0] ? 'sorted' : ''} ${c[4] === 'qcol' ? 'qcol' : ''}" data-act="psort" data-c="${esc(c[0])}" title="${esc(c[5] || '')}">${c[1]}${S.psort === c[0] ? (S.pdir > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('');
+  const rows = res.map(p => `<tr class="prow" data-act="popen" data-p="${esc(p.id)}">${PCOLS.map(c => `<td class="${c[4] || ''}">${c[3](p)}</td>`).join('')}</tr>
+    ${S.open === p.id ? `<tr class="detail"><td colspan="${PCOLS.length}">${paperDetail(p)}</td></tr>` : ''}`).join('');
+  const report = D.report.length ? `<div class="card"><b>Build report</b><div class="report">${esc(D.report.join('\n'))}</div></div>` : '';
+  const body = `${report}<div class="summary"><span><b>${res.length}</b> of ${D.papers.length} papers · click a row for details</span>
+      <span class="spacer"></span><button class="btn" data-act="bib-papers" title="The papers listed below, for LaTeX, Zotero, Mendeley…">Export BibTeX</button><button class="btn" data-act="ris-papers" title="The papers listed below, for Zotero, EndNote, Mendeley…">Export RIS</button><button class="btn" data-act="csv-papers">Export CSV</button></div>
+    ${res.length ? `<div class="twrap"><table class="tbl"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="empty">No papers match these filters.</p>'}`;
+  layout(side, body, true);
+}
+
+// ---------- topics ----------
+function topicPapers(id, min) {
+  return D.papers.filter(pp => pp.paragraphs.some(p => !p.noise && (p.lmap[id] || 0) >= min)).map(p => p.id);
+}
+function viewTopics() {
+  const counts = Object.fromEntries(Object.keys(LABELS).map(id => [id, topicPapers(id, 2).length]));
+  const id = S.sel[0];
+  let body;
+  if (!id) {
+    const rows = Object.keys(LABELS).filter(l => counts[l] || SUMMARY[l]).sort((a, b) => counts[b] - counts[a]).map(l => {
+      const s = SUMMARY[l], stale = s ? topicPapers(l, s.min_level || 2).filter(p => !s.papers.includes(p)).length : 0;
+      return `<tr class="prow" data-act="topic" data-l="${l}"><td><b>${esc(labelName(l))}</b><div class="sub">${esc(LABELS[l].category)}</div></td>
+        <td class="num">${counts[l]}</td><td>${s ? (stale ? `<span class="badge warn">${stale} new paper${stale > 1 ? 's' : ''} since</span>` : s.notes_changed?.length ? '' : '<span class="badge">up to date</span>') + notesBadges(s, s.text) : '<span class="sub">none yet</span>'}</td></tr>`;
+    }).join('');
+    body = `<div class="hint">Topic summaries are written by Claude from the labeled paragraphs and findings, with clickable references.
+        Generate or refresh them in Claude Code with <code>/summarize-topic &lt;label&gt;</code> or <code>/summarize-topic stale</code>.</div>
+      ${rows ? `<div class="twrap"><table class="tbl"><thead><tr><th>Topic</th><th>Papers (level ≥ 2)</th><th>Summary</th></tr></thead><tbody>${rows}</tbody></table></div>`
+        : '<p class="empty">No labeled papers yet.</p>'}`;
+  } else {
+    const s = SUMMARY[id];
+    const stale = s ? topicPapers(id, s.min_level || 2).filter(p => !s.papers.includes(p)) : [];
+    const fs = FINDINGS.filter(f => f.labels.includes(id));
+    body = `<article class="topic">
+      <p class="sub"><button class="linkbtn" data-act="topic" data-l="">← all topics</button> · ${esc(LABELS[id].category)}</p>
+      <h2>${esc(labelName(id))}</h2><p class="sub">${esc(LABELS[id].description)}</p>
+      ${s ? `<p class="sub">Based on ${s.papers.length} paper${s.papers.length === 1 ? '' : 's'}${s.n_paragraphs ? `, ${s.n_paragraphs} paragraphs` : ''} · written ${esc((s.generated_at || '').slice(0, 10))}${s.generated_by ? ' by ' + esc(s.generated_by) : ''}
+          ${stale.length ? ` · <span class="badge warn">${stale.length} newer paper${stale.length > 1 ? 's' : ''} not included: ${stale.map(p => esc(PAPER[p].short)).join(', ')}</span>` : ''}${notesBadges(s, s.text)}</p>
+          <div class="card">${renderMd(s.text)}</div>`
+        : `<div class="hint">No summary yet. In Claude Code, run <code>/summarize-topic ${esc(id)}</code>.</div>`}
+      <div class="summary" style="margin-top:18px"><b>Findings on this topic (${fs.length})</b><span class="spacer"></span>
+        <button class="linkbtn" data-act="gotolabel" data-l="${id}">Read the paragraphs →</button></div>
+      ${fs.map(f => findingCard(f)).join('') || '<p class="sub">None yet.</p>'}
+    </article>`;
+  }
+  layout(labelList(counts, 'topic'), body);
+}
+
+// ---------- references & gaps ----------
+// D.references: works around the collection (scripts/citations.py). cited_in = collection papers citing the work
+// (OpenAlex reference lists, "backward"); cites = collection papers the work cites (discover.py citers, "forward").
+const SCREENED = ['core', 'relevant', 'rejected'];
+function screenBadge(r) {
+  if (r.in_collection) return `<button class="linkbtn" data-act="popen2" data-p="${esc(r.in_collection)}">in collection</button>`;
+  const sc = r.screen_score != null ? ` (${r.screen_score})` : '';
+  return {
+    core: '<span class="badge">core list</span>',
+    relevant: `<span class="badge" title="Screened as relevant (score 0-3), not in the core list">relevant${sc}</span>`,
+    rejected: `<span class="badge out" title="Screened out (score 0-3)">screened out${sc}</span>`,
+    pool: '<span class="badge out" title="Harvested by discover.py, not screened yet">in pool, not screened</span>',
+  }[r.screen] || '<span class="badge warn" title="Not harvested or screened yet: run discover.py gaps">new</span>';
+}
+function filteredRefs() {
+  const pass = pid => PAPER[pid] && paperPass(PAPER[pid]);
+  const rs = [];
+  for (const r of D.references) {
+    const citedIn = S.refDir === 'fwd' ? [] : r.cited_in.filter(pass);
+    const citesIn = S.refDir === 'back' ? [] : (r.cites || []).filter(pass);
+    const n = citedIn.length + citesIn.length;
+    if (!n || n < S.refMin) continue;
+    if (S.refIn === 'missing' && r.in_collection) continue;
+    if (S.refIn === 'in' && !r.in_collection) continue;
+    if (S.rscreen === 'new' ? SCREENED.includes(r.screen) : S.rscreen && r.screen !== S.rscreen) continue;
+    if (!matchQ([r.title, r.venue, (r.authors || []).join(' '), r.year].join(' ').toLowerCase())) continue;
+    rs.push({ ...r, citedIn, citesIn, links: n, src: D.sources[r.source] || {} });
+  }
+  const key = { gap: r => [r.links, r.cited_by || 0], corpus: r => [r.citedIn.length, r.cited_by || 0],
+                citing: r => [r.citesIn.length, r.cited_by || 0], cited: r => [r.cited_by || 0, 0],
+                year: r => [r.year || 0, 0], jcit: r => [r.src.mean_citedness_2yr || 0, 0] }[S.rsort] || (r => [r.links, 0]);
+  return rs.sort((a, b) => { const x = key(a), y = key(b); return y[0] - x[0] || y[1] - x[1]; });
+}
+const paperList = (ids, n = 6) => ids.length
+  ? `${ids.length} · <span class="sub">${ids.slice(0, n).map(pid => esc(PAPER[pid].short)).join(', ')}${ids.length > n ? `, +${ids.length - n} more` : ''}</span>` : '<span class="sub">–</span>';
+function viewReferences() {
+  const rs = filteredRefs();
+  const missing = rs.filter(r => !r.in_collection).length;
+  const maxIn = Math.min(30, Math.max(1, ...D.references.map(r => r.cited_in.length + (r.cites || []).length)));
+  const side = searchBox('title, author, venue…')
+    + `<div class="ctl"><button class="btn" data-act="gapsonly" style="width:100%">Gaps only</button>
+         <p class="sub">Not in the collection, not screened yet, tied to at least 2 of your papers, strongest first.</p></div>
+       <div class="ctl"><label>Show</label>${seg('refIn', [['all', 'all'], ['missing', 'not in collection'], ['in', 'in collection']])}</div>
+       <div class="ctl"><label>Direction</label>${seg('refDir', [['all', 'both'], ['back', 'cited by yours'], ['fwd', 'citing yours']])}</div>
+       <div class="ctl"><label>Linked to at least … of your papers</label><select data-bind="refMin" data-num="1">
+         ${Array.from({ length: maxIn }, (_, i) => i + 1).map(n => `<option ${S.refMin === n ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+       <div class="ctl"><label>Screening (discover.py)</label><select data-bind="rscreen">
+         ${[['', 'any'], ['new', 'not screened yet'], ['core', 'in the core list'], ['relevant', 'screened: relevant'], ['rejected', 'screened out'], ['pool', 'in pool, not screened']]
+           .map(([v, n]) => `<option value="${v}" ${S.rscreen === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+       <div class="ctl"><label>Sort by</label><select data-bind="rsort">
+         ${[['gap', 'links to your papers'], ['corpus', 'cited by your papers'], ['citing', 'citing your papers'], ['cited', 'total citations'],
+            ['year', 'year (newest)'], ['jcit', 'journal citedness']].map(([v, n]) =>
+           `<option value="${v}" ${S.rsort === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>`
+    + paperFilters() + clearAll();
+  const rows = rs.slice(0, limit).map(r => `<tr>
+      <td class="wide"><b>${highlight(r.title || '(untitled)')}</b><div class="sub">${esc((r.authors || []).slice(0, 3).join(', '))}${r.n_authors > 3 ? ' et al.' : ''} · ${fmt(r.year)}</div></td>
+      <td style="min-width:140px">${esc(r.venue || '–')}${r.src.h_index ? `<div class="sub">2y cit. ${fmt(r.src.mean_citedness_2yr, 1)} · h ${r.src.h_index}</div>` : ''}</td>
+      <td class="num">${fmt(r.cited_by)}</td>
+      <td style="min-width:150px">${paperList(r.citedIn)}</td>
+      <td style="min-width:150px">${paperList(r.citesIn)}</td>
+      <td class="num"><b>${r.links}</b></td>
+      <td>${screenBadge(r)}</td>
+      <td>${doiLink(r.doi)}${r.openalex ? ` · <a href="https://openalex.org/${esc(r.openalex)}" target="_blank" rel="noopener">OpenAlex</a>` : ''}</td></tr>`).join('');
+  const fwd = D.citers_fetched
+    ? `Works citing your papers were fetched ${esc(D.citers_fetched.slice(0, 10))} (only those citing at least 2 of them); refresh with <code>python scripts/discover.py citers --refresh</code>.`
+    : 'Works <b>citing</b> your papers are not fetched yet: run <code>python scripts/discover.py citers</code>, then rebuild.';
+  const body = D.references.length ? `<div class="hint">Works around your collection (from OpenAlex): works your papers <b>cite</b> (backward) and works
+      that <b>cite</b> your papers (forward). A work tied to several of your papers but missing from the collection is a gap worth checking. ${fwd}
+      To screen the gaps, run <code>python scripts/discover.py gaps --min 2</code>: it adds them to the candidate pool as screening batches, after which
+      the usual screen → <code>rank</code> → <code>fetch</code> steps apply.</div>
+    <div class="summary"><span><b>${rs.length}</b> works · <b>${missing}</b> not in collection</span><span class="spacer"></span>
+      <button class="btn" data-act="csv-refs">Export CSV</button></div>
+    <div class="twrap"><table class="tbl"><thead><tr><th>Work</th><th>Venue</th><th>Cited by</th><th>Cited by your papers</th><th>Cites your papers</th>
+      <th title="Cited by + cites, counting only papers that pass the filters">Links</th><th>Status</th><th></th></tr></thead>
+      <tbody>${rows}</tbody></table></div>
+    ${rs.length > limit ? `<button class="more" data-act="more">Show more (${rs.length - limit} left)</button>` : ''}`
+    : '<p class="empty">No reference data yet. Run <code>python scripts/enrich_openalex.py</code>, then rebuild.</p>';
+  layout(side, body, true);
+}
+
+// ---------- citation graph & lineage (links between collection papers from scripts/citations.py) ----------
+const D3_SRC = 'https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js';
+function loadD3() {
+  if (window.d3) return Promise.resolve(window.d3);
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = D3_SRC;
+    s.onload = () => resolve(window.d3);
+    s.onerror = () => reject(new Error('Could not load the graph library d3 (no internet connection?)'));
+    document.head.appendChild(s);
+  });
+}
+const LINKS = D.citations || [];
+const REFS_OF = {}, CITED_BY = {}, LINK_SRC = {};  // paper -> collection papers it cites / that cite it
+LINKS.forEach(l => { (REFS_OF[l.from] ??= []).push(l.to); (CITED_BY[l.to] ??= []).push(l.from); LINK_SRC[l.from + '>' + l.to] = l.src; });
+const OUTSIDE = Object.fromEntries((D.references || []).map(r => [r.openalex, r]));
+const PALETTE = ['#4e79a7', '#f28e2b', '#59a14f', '#e15759', '#76b7b2', '#edc948', '#b07aa1', '#ff9da7', '#9c755f', '#8cd17d'];
+const NO_COLOR = '#9a9ea5';
+let gSel = '', gApi = null;  // selected node (kept across re-renders) and the drawn graph's highlight function
+const gLayout = new Map();   // network layout cache: node set + width -> positions, so filters do not reshuffle it
+
+function colorField() { return FACETS.find(f => f.id === S.gcolor); }
+function nodeValue(p) {
+  const f = colorField(), v = f && p.profile?.[f.id];
+  return Array.isArray(v) ? v[0] || '' : v || '';
+}
+function nodeColor(p) {
+  const f = colorField(), v = nodeValue(p);
+  if (!f || !v) return NO_COLOR;
+  const i = f.values.indexOf(v);
+  return i < 0 ? NO_COLOR : PALETTE[i % PALETTE.length];
+}
+const nodePass = p => paperPass(p) && matchQ([p.title, p.short, (p.authors || []).join(' ')].join(' ').toLowerCase());
+const refsNote = p => !p.refs_src ? 'No reference list known for this paper: it may cite more papers of the collection than shown.'
+  : p.refs_src === 'pdf' ? 'OpenAlex has no reference list for this paper; its links come from the PDF reference list.' : '';
+
+function viewGraph() {
+  const focus = PAPER[S.gfocus] ? S.gfocus : '';
+  const byName = [...D.papers].sort((a, b) => a.short.localeCompare(b.short));
+  const side = `<div class="ctl"><label>Show</label><select data-bind="gfocus"><option value="">Whole collection (network)</option>
+        ${byName.map(p => `<option value="${esc(p.id)}" ${focus === p.id ? 'selected' : ''}>Lineage of ${esc(p.short)}</option>`).join('')}</select></div>
+      ${focus ? `<div class="ctl"><label>Steps back and forward</label>${seg('gdepth', [[1, '1'], [2, '2'], [3, '3']])}</div>
+        <label class="check ctl"><input type="checkbox" data-bind="gout" ${S.gout ? 'checked' : ''}> Also show works outside the collection</label>`
+      : `<div class="ctl"><label>Node size</label>${seg('gsize', [['local', 'cited in collection'], ['cites', 'total citations']])}</div>
+        <div class="ctl"><label>Show top gaps (works outside the collection)</label><select data-bind="ggaps" data-num="1">
+          ${[0, 10, 25, 50].map(n => `<option value="${n}" ${S.ggaps === n ? 'selected' : ''}>${n || 'none'}</option>`).join('')}</select></div>`}
+      <div class="ctl"><label>Colour by</label><select data-bind="gcolor"><option value="">nothing</option>
+        ${FACETS.map(f => `<option value="${f.id}" ${S.gcolor === f.id ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}</select></div>`
+    + searchBox('title, author…') + paperFilters() + clearAll();
+  const f = colorField();
+  const used = f ? f.values.filter(v => D.papers.some(p => nodeValue(p) === v)) : [];
+  const legend = `<div class="glegend">${used.map(v => `<span><i style="background:${PALETTE[f.values.indexOf(v) % PALETTE.length]}"></i>${esc(v)}</span>`).join('')}
+      ${f ? `<span><i style="background:${NO_COLOR}"></i>${f.type === 'list' ? 'none' : 'not set'}</span>` : ''}
+      <span><svg width="26" height="8"><line x1="0" y1="4" x2="26" y2="4" class="glink"/></svg>cites (OpenAlex)</span>
+      <span><svg width="26" height="8"><line x1="0" y1="4" x2="26" y2="4" class="glink pdf"/></svg>found in PDF only</span>
+      <span><i class="ring"></i>no reference list known</span>
+      ${focus && S.gout || !focus && S.ggaps ? '<span><i class="outdot"></i>outside the collection</span>' : ''}</div>
+    ${f?.type === 'list' ? `<p class="sub">${esc(f.name)} can have several values; nodes are coloured by the first.</p>` : ''}`;
+  let extra = '';
+  if (!focus) {
+    const lone = D.papers.filter(p => !REFS_OF[p.id] && !CITED_BY[p.id]);
+    extra = lone.length ? `<p class="sub">Not linked to any other paper of the collection: ${lone.map(p =>
+      `<button class="linkbtn" data-act="gsel" data-p="${esc(p.id)}" title="${esc(refsNote(p))}">${esc(p.short)}${p.refs_src ? '' : ' ○'}</button>`).join(', ')}</p>` : '';
+  }
+  const hint = focus
+    ? `<div class="hint">What <b>${esc(PAPER[focus].short)}</b> builds on (left: the papers it cites, and what those cite) and what builds on it
+        (right: the papers citing it, and what cites those), within the collection. Click a paper for details; double-click to make it the centre.</div>`
+    : `<div class="hint">Who cites whom within your collection: one dot per paper, placed by publication year (older left), arrows from the citing to the
+        cited paper. Hover to see a paper's links, click for details, scroll to zoom, drag to pan. Papers outside the filters are faded.</div>`;
+  const body = `${hint}<div class="summary"><span><b>${LINKS.length}</b> citation links between ${D.papers.length} papers</span></div>
+    ${legend}
+    <div class="gwrap"><div id="graph" class="graph"><p class="empty">Loading the graph…</p></div>
+      <div id="ginfo" class="ginfo"></div></div>${extra}`;
+  layout(side, body, true);
+  drawGraph();
+}
+function drawGraph() {
+  const el = document.getElementById('graph');
+  gApi = null;
+  showInfo(gSel);
+  loadD3().then(d3 => {
+    if (!el.isConnected) return;
+    (PAPER[S.gfocus] ? drawLineage : drawNetwork)(d3, el);
+    if (gSel) gApi?.highlight(gSel, true);
+  }).catch(err => { el.innerHTML = `<p class="empty">${esc(err.message)}</p>`; });
+}
+// Shared: node and link drawing, hover / click highlighting.
+function drawNodes(d3, g, nodes, links, linkPath) {
+  const lk = g.append('g').selectAll('path').data(links).join('path')
+    .attr('class', l => 'glink' + (l.src === 'pdf' ? ' pdf' : '') + (l.src === 'out' ? ' out' : ''))
+    .attr('marker-end', 'url(#garrow)').attr('d', linkPath);
+  const nd = g.append('g').selectAll('g').data(nodes).join('g')
+    .attr('class', d => 'gnode ' + d.kind + (d.p && !nodePass(d.p) ? ' dim' : '') + (d.p && !d.p.refs_src ? ' norefs' : ''))
+    .attr('transform', d => `translate(${d.x},${d.y})`);
+  nd.append('circle').attr('r', d => d.r)
+    .attr('style', d => d.kind === 'out' ? '' : d.p.refs_src ? `fill:${nodeColor(d.p)}` : `stroke:${nodeColor(d.p)}`);
+  nd.append('title').text(d => d.p ? `${d.p.short}: ${d.p.title}` : `${(d.w.authors || [])[0] || ''} (${d.w.year || '?'}): ${d.w.title} (outside the collection)`);
+  nd.filter(d => d.label).append('text').attr('x', d => d.r + 4).attr('y', 4).text(d => d.label);
+  const nb = id => {
+    const s = new Set([id]);
+    links.forEach(l => { if (l.source.id === id) s.add(l.target.id); if (l.target.id === id) s.add(l.source.id); });
+    return s;
+  };
+  const highlight = (id, sel) => {
+    const s = id ? nb(id) : null;
+    nd.classed('faded', d => !!s && !s.has(d.id)).classed('sel', d => d.id === (sel ? id : gSel));
+    lk.classed('hot', l => !!s && (l.source.id === id || l.target.id === id)).classed('faded', l => !!s && l.source.id !== id && l.target.id !== id);
+  };
+  nd.on('mouseenter', (e, d) => highlight(d.id)).on('mouseleave', () => highlight(gSel))
+    .on('click', (e, d) => { e.stopPropagation(); showInfo(d.id); highlight(d.id, true); })
+    .on('dblclick', (e, d) => { e.stopPropagation(); if (d.p) { gSel = d.id; set({ gfocus: d.id }); } });
+  gApi = { highlight };
+}
+function arrowDefs(svg) {
+  svg.append('defs').append('marker').attr('id', 'garrow').attr('viewBox', '0 -4 8 8').attr('refX', 8).attr('refY', 0)
+    .attr('markerWidth', 7).attr('markerHeight', 7).attr('orient', 'auto')
+    .append('path').attr('d', 'M0,-4L8,0L0,4').attr('class', 'garrowhead');
+}
+const trimmed = (l, curve) => {  // a link from the edge of the citing node to the edge of the cited one
+  const s = l.source, t = l.target, dx = t.x - s.x, dy = t.y - s.y, len = Math.hypot(dx, dy) || 1;
+  const x1 = s.x + dx * s.r / len, y1 = s.y + dy * s.r / len, x2 = t.x - dx * (t.r + 2) / len, y2 = t.y - dy * (t.r + 2) / len;
+  if (!curve) return `M${x1},${y1}L${x2},${y2}`;
+  const mx = (x1 + x2) / 2;
+  return `M${s.x + Math.sign(dx) * s.r},${s.y}C${mx},${s.y} ${mx},${t.y} ${t.x - Math.sign(dx || 1) * (t.r + 2)},${t.y}`;
+};
+
+function drawNetwork(d3, el) {
+  const W = Math.max(500, el.clientWidth), H = Math.max(460, Math.min(760, window.innerHeight - 230));
+  const years = D.papers.map(p => p.year).filter(Boolean);
+  const y0 = Math.min(...years), y1 = Math.max(...years);
+  const indeg = id => (CITED_BY[id] || []).length;
+  const nodes = D.papers.map(p => ({
+    id: p.id, kind: 'paper', p, year: p.year || y1,
+    r: S.gsize === 'cites' ? 4 + 1.6 * Math.log1p(p.metrics?.cited_by || 0) : 4 + 2.4 * Math.sqrt(indeg(p.id)),
+  }));
+  const links = LINKS.map(l => ({ source: l.from, target: l.to, src: l.src }));
+  if (S.ggaps) {
+    const top = D.references.filter(r => !r.in_collection && r.screen !== 'rejected')
+      .sort((a, b) => b.cited_in.length + (b.cites || []).length - a.cited_in.length - (a.cites || []).length).slice(0, S.ggaps);
+    top.forEach(r => {
+      const n = r.cited_in.length + (r.cites || []).length;
+      nodes.push({ id: r.openalex, kind: 'out', w: r, year: Math.min(y1, Math.max(y0, r.year || y1)), r: 3 + 1.5 * Math.sqrt(n) });
+      r.cited_in.forEach(pid => links.push({ source: pid, target: r.openalex, src: 'out' }));
+      (r.cites || []).forEach(pid => links.push({ source: r.openalex, target: pid, src: 'out' }));
+    });
+  }
+  const sorted = nodes.map(n => indeg(n.id)).sort((a, b) => b - a);
+  const cut = Math.max(2, sorted[Math.min(17, sorted.length - 1)] || 0);
+  nodes.forEach(n => { n.label = n.p && (indeg(n.id) >= cut || n.id === gSel || n.id === S.paper) ? n.p.short : ''; });
+
+  const x = d3.scaleLinear([y0, y1], [70, W - 70]);
+  const key = nodes.map(n => n.id).join('|') + '@' + W + S.gsize;
+  const cached = gLayout.get(key);
+  if (cached) nodes.forEach(n => Object.assign(n, cached[n.id]));
+  const sim = d3.forceSimulation(nodes)
+    .force('x', d3.forceX(d => x(d.year)).strength(0.9))
+    .force('y', d3.forceY(H / 2).strength(0.025))
+    .force('link', d3.forceLink(links).id(d => d.id).strength(0.02))
+    .force('charge', d3.forceManyBody().strength(-70).distanceMax(300))
+    .force('collide', d3.forceCollide(d => d.r + 3))
+    .stop();
+  if (!cached) {
+    for (let i = 0; i < 320; i++) sim.tick();
+    gLayout.set(key, Object.fromEntries(nodes.map(n => [n.id, { x: n.x, y: n.y }])));
+  }
+  const svg = d3.select(el).html('').append('svg').attr('viewBox', [0, 0, W, H]).attr('width', '100%').attr('height', H);
+  arrowDefs(svg);
+  const g = svg.append('g');
+  const top = Math.min(...nodes.map(n => n.y - n.r)) - 26, bottom = Math.max(...nodes.map(n => n.y + n.r)) + 10;
+  const axis = g.append('g').attr('class', 'gaxis');
+  x.ticks(Math.min(12, y1 - y0 || 1)).filter(Number.isInteger).forEach(t => {
+    axis.append('line').attr('x1', x(t)).attr('x2', x(t)).attr('y1', top + 6).attr('y2', bottom);
+    axis.append('text').attr('x', x(t)).attr('y', top).attr('text-anchor', 'middle').text(t);
+  });
+  drawNodes(d3, g, nodes, links, l => trimmed(l));
+  const zoom = d3.zoom().scaleExtent([0.25, 8]).on('zoom', e => g.attr('transform', e.transform));
+  svg.call(zoom).on('dblclick.zoom', null).on('click', () => { showInfo(''); gApi.highlight(''); });
+  // fit the drawing (with the year axis) into the view
+  const left = Math.min(...nodes.map(n => n.x - n.r), x(y0)) - 10, right = Math.max(...nodes.map(n => n.x + n.r + (n.label ? 90 : 0)), x(y1)) + 10;
+  const h = bottom - top + 20, w = right - left, k = Math.min(1.6, H / h, W / w);
+  svg.call(zoom.transform, d3.zoomIdentity.translate((W - w * k) / 2 - left * k, (H - h * k) / 2 - (top - 10) * k).scale(k));
+}
+
+function drawLineage(d3, el) {
+  const f = S.gfocus, depth = S.gdepth || 2;
+  const walk = nbrs => {
+    const gen = {}; let frontier = [f];
+    for (let d = 1; d <= depth; d++) {
+      const next = [];
+      frontier.forEach(a => (nbrs[a] || []).forEach(b => { if (b !== f && !(b in gen)) { gen[b] = d; next.push(b); } }));
+      frontier = next;
+    }
+    return gen;
+  };
+  const anc = walk(REFS_OF), desc = walk(CITED_BY);
+  const col = { [f]: 0 };
+  Object.entries(anc).forEach(([id, d]) => col[id] = -d);
+  Object.entries(desc).forEach(([id, d]) => { if (!(id in col)) col[id] = d; });
+  const nodes = Object.entries(col).map(([id, c]) => ({ id, kind: 'paper', p: PAPER[id], c, year: PAPER[id].year || 0, label: PAPER[id].short }));
+  const links = LINKS.filter(l => l.from in col && l.to in col).map(l => ({ source: l.from, target: l.to, src: l.src }));
+  const hidden = { refs: 0, citers: 0 }, MAX_OUT = 15;
+  if (S.gout) {
+    const byGap = (a, b) => b.cited_in.length + (b.cites || []).length - a.cited_in.length - (a.cites || []).length;
+    const refs = D.references.filter(r => !r.in_collection && r.cited_in.includes(f)).sort(byGap);
+    const citers = D.references.filter(r => !r.in_collection && (r.cites || []).includes(f) && !r.cited_in.includes(f)).sort(byGap);
+    hidden.refs = Math.max(0, refs.length - MAX_OUT); hidden.citers = Math.max(0, citers.length - MAX_OUT);
+    const add = (r, c) => {
+      const a = (r.authors || [])[0] || '';
+      nodes.push({ id: r.openalex, kind: 'out', w: r, c, year: r.year || 0, label: `${a.split(' ').slice(-1)[0] || '?'} (${r.year || '?'})` });
+    };
+    refs.slice(0, MAX_OUT).forEach(r => { add(r, -1); links.push({ source: f, target: r.openalex, src: 'out' }); });
+    citers.slice(0, MAX_OUT).forEach(r => { add(r, 1); links.push({ source: r.openalex, target: f, src: 'out' }); });
+  }
+  const cols = [...new Set(nodes.map(n => n.c))].sort((a, b) => a - b);
+  const ROWH = 30, TOP = 44, COLW = Math.max(160, Math.min(220, (el.clientWidth - 40) / cols.length));
+  const byCol = Object.fromEntries(cols.map(c => [c, nodes.filter(n => n.c === c)
+    .sort((a, b) => (a.kind === 'out') - (b.kind === 'out') || a.year - b.year || a.label.localeCompare(b.label))]));
+  const tallest = Math.max(...cols.map(c => byCol[c].length));
+  const H = TOP + tallest * ROWH + 20, W = Math.max(el.clientWidth - 2, cols.length * COLW + 40);
+  const x0 = (W - cols.length * COLW) / 2 + 20;
+  cols.forEach((c, ci) => byCol[c].forEach((n, i) => {
+    n.x = x0 + ci * COLW; n.y = TOP + (tallest - byCol[c].length) * ROWH / 2 + i * ROWH + ROWH / 2;
+    n.r = n.kind === 'out' ? 4 : n.id === f ? 8 : 5.5;
+    if (n.label.length > 24) n.label = n.label.slice(0, 23) + '…';
+  }));
+  const byId = Object.fromEntries(nodes.map(n => [n.id, n]));
+  links.forEach(l => { l.source = byId[l.source]; l.target = byId[l.target]; });
+  const svg = d3.select(el).html('').append('svg').attr('width', W).attr('height', H).attr('viewBox', [0, 0, W, H]);
+  arrowDefs(svg);
+  const g = svg.append('g');
+  const head = c => c === 0 ? 'This paper' : c < 0 ? (c === -1 ? 'Builds on' : `Builds on, ${-c} steps back`) : (c === 1 ? 'Built on by' : `Built on by, ${c} steps on`);
+  cols.forEach((c, ci) => g.append('text').attr('class', 'gcolhead').attr('x', x0 + ci * COLW - 6).attr('y', 18).text(head(c)));
+  drawNodes(d3, g, nodes, links, l => trimmed(l, true));
+  svg.on('click', () => { showInfo(''); gApi.highlight(''); });
+  const more = [hidden.refs && `${hidden.refs} more references`, hidden.citers && `${hidden.citers} more citing works`].filter(Boolean);
+  if (more.length) el.insertAdjacentHTML('beforeend', `<p class="sub" style="padding:0 12px">Outside works: showing the ${MAX_OUT} most linked each side; ${more.join(' and ')} not shown.</p>`);
+  if (!LINKS.some(l => l.from === f || l.to === f) && !S.gout) el.insertAdjacentHTML('beforeend', `<p class="sub" style="padding:0 12px">No citation links to other papers of the collection. ${esc(refsNote(PAPER[f]))}</p>`);
+}
+
+function showInfo(id) {
+  const box = document.getElementById('ginfo');
+  if (!box) return;
+  gSel = id && (PAPER[id] || OUTSIDE[id]) ? id : '';
+  if (!gSel) { box.innerHTML = '<p class="sub">Click a paper in the graph to see its links here.</p>'; return; }
+  const link = (pid, other) => {
+    const src = LINK_SRC[other ? pid + '>' + gSel : gSel + '>' + pid];
+    return `<li><button class="linkbtn" data-act="gsel" data-p="${esc(pid)}">${esc(PAPER[pid].short)}</button>${src === 'pdf' ? ' <span class="sub" title="Found in the PDF reference list only">(PDF)</span>' : ''}</li>`;
+  };
+  const list = (title, ids, other) => `<div class="lbl">${title} (${ids.length})</div>${ids.length
+    ? `<ul>${[...ids].sort((a, b) => (PAPER[a].year || 0) - (PAPER[b].year || 0)).map(pid => link(pid, other)).join('')}</ul>` : '<p class="sub">none</p>'}`;
+  const p = PAPER[gSel];
+  if (p) {
+    const f = colorField(), v = f && p.profile?.[f.id];
+    const out = D.references.filter(r => !r.in_collection && r.cited_in.includes(p.id)).length;
+    const outC = D.references.filter(r => !r.in_collection && (r.cites || []).includes(p.id)).length;
+    box.innerHTML = `<div class="gtitle">${esc(p.title)}</div>
+      <div class="sub">${esc(p.short)}${p.venue ? ' · ' + esc(p.venue) : ''}${p.metrics?.cited_by != null ? ` · ${fmt(p.metrics.cited_by)} cites` : ''}</div>
+      ${f && v ? `<p class="sub">${esc(f.name)}: ${esc([].concat(v).join(', '))}</p>` : ''}
+      ${refsNote(p) ? `<p class="sub"><i>${esc(refsNote(p))}</i></p>` : ''}
+      ${list('Builds on', REFS_OF[p.id] || [], false)}
+      ${list('Built on by', CITED_BY[p.id] || [], true)}
+      <p class="sub">Outside the collection: cites ${out} works${outC ? `, cited by ${outC} works that cite at least 2 of your papers` : ''}.</p>
+      <div class="actions">
+        ${S.gfocus === p.id ? '' : `<button class="linkbtn" data-act="gfocus" data-p="${esc(p.id)}">Lineage</button>`}
+        ${S.gfocus ? '<button class="linkbtn" data-act="gfocus" data-p="">Whole network</button>' : ''}
+        <button class="linkbtn" data-act="popen2" data-p="${esc(p.id)}">Paper details</button>
+        <button class="linkbtn" data-act="paperrefs" data-p="${esc(p.id)}">References & gaps</button>
+        ${pdfLink(p, 1, 'PDF')}</div>`;
+    return;
+  }
+  const r = OUTSIDE[gSel];
+  box.innerHTML = `<div class="gtitle">${esc(r.title || '(untitled)')}</div>
+    <div class="sub">${esc((r.authors || []).slice(0, 3).join(', '))}${(r.authors || []).length > 3 ? ' et al.' : ''} · ${fmt(r.year)}${r.venue ? ' · ' + esc(r.venue) : ''} · ${fmt(r.cited_by)} cites</div>
+    <p>Outside the collection · ${screenBadge(r)}</p>
+    ${list('Cited by your papers', r.cited_in.filter(x => PAPER[x]), false)}
+    ${list('Cites your papers', (r.cites || []).filter(x => PAPER[x]), true)}
+    <div class="actions">${doiLink(r.doi)}${r.openalex ? ` <a href="https://openalex.org/${esc(r.openalex)}" target="_blank" rel="noopener">OpenAlex</a>` : ''}</div>`;
+}
+
+// ---------- candidates (core list from scripts/discover.py) ----------
+function viewCandidates() {
+  const C = D.candidates || {};
+  const all = C.papers || [];
+  const statuses = [...new Set(all.map(c => c.status))];
+  const res = all.filter(c => (!S.cstat || c.status === S.cstat) && matchQ([c.title, c.venue, (c.authors || []).join(' '), c.reason].join(' ').toLowerCase()));
+  const badge = s => ({ 'in collection': 'badge', 'pdf ready': 'badge', 'manual download': 'badge warn' }[s] || 'badge out');
+  const side = searchBox('title, author, venue…')
+    + `<div class="ctl"><label>Status</label><select data-bind="cstat"><option value="">All</option>
+        ${statuses.map(s => `<option ${S.cstat === s ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></div>
+       <p class="sub">${all.length} papers in the core list. Screened ${C.screened || 0} candidates by title and abstract, ${C.relevant || 0} relevant.
+         Ranked by influence among the relevant papers: citations from the other relevant papers (50%), citations per year (30%) and FWCI (20%).</p>`;
+  const rows = res.map(c => `<tr>
+      <td class="num">${c.rank}</td>
+      <td class="wide"><b>${esc(c.title)}</b>${c.pilot ? ' <span class="badge">pilot</span>' : ''}${c.seed ? ' <span class="badge out">cited in proposal</span>' : ''}
+        ${c.theme ? `<div class="sub">Theme: ${esc((C.themes || {})[c.theme] || c.theme)}</div>` : ''}<div class="sub">${esc((c.authors || []).slice(0, 3).join(', '))}${(c.authors || []).length > 3 ? ' et al.' : ''} · ${fmt(c.year)} · <code>${esc(c.id)}</code></div>
+        <div class="sub"><i>${esc(c.reason)}</i></div></td>
+      <td>${esc(c.venue || '–')}${c.source_type === 'conference' ? ' <span class="badge out">conf.</span>' : ''}</td>
+      <td class="num">${fmt(c.cited_by)}<div class="sub">${fmt(c.citations_per_year, 1)}/yr</div></td>
+      <td class="num">${fmt(c.local_citations)}</td>
+      <td class="num">${fmt(c.fwci, 1)}</td>
+      <td><span class="${badge(c.status)}">${esc(c.status)}</span>${c.fetch_note && c.status === 'manual download' ? `<div class="sub">${esc(c.fetch_note)}</div>` : ''}</td>
+      <td>${doiLink(c.doi)}${c.oa_landing && c.status === 'manual download' ? ` · <a href="${esc(c.oa_landing)}" target="_blank" rel="noopener">OA page</a>` : ''}</td></tr>`).join('');
+  const body = all.length ? `<div class="hint"><b>Manual downloads:</b> open the DOI link (with your university access), save the PDF into <code>papers/inbox/</code>
+      under any name, then run <code>python scripts/discover.py ingest</code>. It matches each file by DOI or title and renames it. After that, <code>/label-paper all</code> labels the new papers.</div>
+    <div class="summary"><span><b>${res.length}</b> papers</span><span class="spacer"></span><button class="btn" data-act="csv-cands">Export CSV</button></div>
+    <div class="twrap"><table class="tbl"><thead><tr><th>#</th><th>Paper</th><th>Venue</th><th>Cited by</th><th title="Citations from the other relevant candidates">In-field cit.</th><th>FWCI</th><th>Status</th><th></th></tr></thead>
+      <tbody>${rows}</tbody></table></div>`
+    : '<p class="empty">No candidate list yet. See <code>python scripts/discover.py</code>.</p>';
+  layout(side, body, true);
+}
+
+// ---------- ask ----------
+function viewAsk() {
+  const res = D.answers.filter(a => matchQ((a.question + ' ' + a.answer).toLowerCase()));
+  const side = searchBox('words in question or answer…')
+    + `<p class="sub">${D.answers.length} saved answer${D.answers.length === 1 ? '' : 's'}.</p>`
+    + res.map(a => `<button class="lab" data-act="scrollans" data-a="${esc(a.id)}"><span>${esc(a.question)}</span></button>`).join('');
+  const body = `<div class="hint">Ask a question in Claude Code with <code>/ask &lt;your question&gt;</code>. For example:
+      <code>/ask which papers quantify cost savings from better material supply?</code>
+      Claude searches the labeled paragraphs, findings and profiles, answers with clickable references, and saves the answer here.</div>
+    ${res.map(a => `<article class="card" id="ans-${esc(a.id)}">
+      <div class="meta"><span>${esc((a.asked_at || '').slice(0, 16).replace('T', ' '))}</span>${notesBadges(a, a.answer)}</div>
+      <h3 style="margin:0 0 10px;font-size:17px">${esc(a.question)}</h3>
+      ${renderMd(a.answer)}
+      ${a.queries?.length ? `<details><summary class="sub" style="cursor:pointer">Searches used (${a.queries.length})</summary><pre class="sub" style="white-space:pre-wrap">${esc(a.queries.join('\n'))}</pre></details>` : ''}
+    </article>`).join('') || '<p class="empty">No saved answers yet.</p>'}`;
+  layout(side, body);
+}
+
+// ---------- notes tab ----------
+function paperLmap(pp) {  // a paper's highest level per label, so paper notes can be filtered by label too
+  if (!pp.lmapMax) {
+    pp.lmapMax = {};
+    pp.paragraphs.forEach(p => !p.noise && p.labels.forEach(x => pp.lmapMax[x.l] = Math.max(pp.lmapMax[x.l] || 0, x.v)));
+  }
+  return pp.lmapMax;
+}
+function allNotes() {
+  const out = [], num = ([a], [b]) => +a.slice(1) - +b.slice(1);
+  D.papers.forEach(pp => {
+    const n = NOTES[pp.id];
+    if (!n) return;
+    const head = [pp.short, pp.title].join(' ');
+    if (n.paper) out.push({ pp, t: 'paper', note: n.paper, lmap: paperLmap(pp), min: 2, lower: (n.paper.text + ' ' + head).toLowerCase() });
+    Object.entries(n.paragraphs || {}).sort(num).forEach(([t, note]) => {
+      const item = pp.pmap[t];
+      out.push({ pp, t, note, item, lmap: item?.lmap || {}, min: 1, lower: [note.text, item?.text, head].join(' ').toLowerCase() });
+    });
+    Object.entries(n.findings || {}).sort(num).forEach(([t, note]) => {
+      const item = pp.fmap[t];
+      out.push({ pp, t, note, item, lmap: Object.fromEntries((item?.labels || []).map(l => [l, 3])), min: 1,
+        lower: [note.text, item?.lower, head].join(' ').toLowerCase() });
+    });
+  });
+  return out;
+}
+const filteredNotes = ignoreLabels => allNotes().filter(e => paperPass(e.pp) && matchQ(e.lower) && (ignoreLabels || labelMatch(e.lmap, e.min)));
+const clip = (s, n) => s.length > n ? s.slice(0, n).replace(/\s+\S*$/, '') + ' …' : s;
+function noteEntry(e) {
+  const pid = e.pp.id, x = e.t;
+  if (x === 'paper') return `<article class="card">${notePanel('notes', pid, 'paper', true)}</article>`;
+  const para = x[0] === 'p', it = e.item;
+  const meta = !it ? `<code>${esc(x)}</code><span class="badge warn">no longer exists</span>`
+    : para ? `<code>${esc(x)}</code>${it.fn ? `<span class="fn">${esc(FN[it.fn]?.name || it.fn)}</span>` : ''}<span>${esc(it.section)}</span><span>p.${it.page}</span>`
+    : `<code>${esc(x)}</code><span class="kind ${esc(it.kind)}">${esc(it.kind)}</span>`;
+  return `<article class="card"><div class="meta">${meta}</div>
+    ${it ? `<div class="ctx">${esc(clip(para ? it.text : it.statement, 500))}</div>` : ''}
+    ${notePanel('notes', pid, x, true)}
+    <div class="actions">${it ? (para ? `<button class="linkbtn" data-act="gotopara" data-p="${esc(pid)}" data-x="${esc(x)}">Show in paper</button>`
+        : `<button class="linkbtn" data-act="openref" data-p="${esc(pid)}" data-x="${esc(x)}">Show finding</button>`) : ''}
+      <button class="linkbtn" data-act="copy" data-k="${esc(pid + ':' + x)}">Copy ref</button></div></article>`;
+}
+function groupNotes(list) {
+  const groups = new Map();
+  list.forEach(e => (groups.get(e.pp) || groups.set(e.pp, []).get(e.pp)).push(e));
+  return [...groups];
+}
+function viewNotes() {
+  const base = filteredNotes(true);
+  const counts = {};
+  base.forEach(e => Object.entries(e.lmap).forEach(([l, v]) => { if (v >= e.min) counts[l] = (counts[l] || 0) + 1; }));
+  const side = searchBox('words in note or paragraph…') + paperFilters() + clearAll() + labelList(counts);
+  const res = filteredNotes(false), groups = groupNotes(res), total = noteCount();
+  const body = total ? `<div class="summary"><span><b>${res.length}</b> of ${total} notes in <b>${groups.length}</b> paper${groups.length === 1 ? '' : 's'}</span>
+      <span class="spacer"></span><button class="btn" data-act="md-notes">Export Markdown</button><button class="btn" data-act="csv-notes">Export CSV</button></div>
+    ${CAN_SAVE ? '' : '<div class="hint">Read-only: to edit notes, open the app with <code>open_app.bat</code>.</div>'}
+    ${groups.map(([pp, es]) => `<section class="notegroup">
+      <h3><span class="paper" data-act="paper" data-p="${esc(pp.id)}" title="Read all paragraphs">${esc(pp.short)}</span></h3>
+      <div class="sub" style="margin-bottom:8px">${esc(pp.title)}${!noteOf(pp.id, 'paper') && CAN_SAVE ? ` · ${noteBtn('notes', pp.id, 'paper', true)}` : ''}</div>
+      ${!noteOf(pp.id, 'paper') && isShown(panelId('notes', pp.id, 'paper'), true) ? `<article class="card">${notePanel('notes', pp.id, 'paper', true)}</article>` : ''}
+      ${es.map(noteEntry).join('')}</section>`).join('') || '<p class="empty">No notes match these filters.</p>'}`
+    : `<div class="hint">Your own notes on papers, paragraphs and findings are collected here. Write one with <b>Add note</b> or
+        <b>Add paper note</b> under a paragraph or finding, or under a paper's details in the Papers tab. They are saved in
+        <code>data/notes/</code> and never changed by labeling.${CAN_SAVE ? '' : ' Writing notes needs the app server: open the app with <code>open_app.bat</code>.'}</div>`;
+  layout(side, body);
+}
+function notesMarkdown(list) {
+  const out = [`# My notes: ${D.project?.name || 'literature review'}`, '', `Exported ${new Date().toISOString().slice(0, 10)}.`, ''];
+  groupNotes(list).forEach(([pp, es]) => {
+    out.push(`## ${pp.short}: ${pp.title}`, '');
+    if (pp.doi) out.push(`DOI: https://doi.org/${pp.doi}`, '');
+    es.forEach(e => {
+      const it = e.item, quote = s => s.split(/\r?\n/).map(l => '> ' + l).join('\n');
+      if (e.t === 'paper') out.push('### Note on the paper', '');
+      else if (e.t[0] === 'p') out.push(`### [${pp.id}:${e.t}]${it ? ` (p. ${it.page}, ${it.section})` : ''}`, '', ...(it ? [quote(it.text), ''] : []));
+      else out.push(`### Finding [${pp.id}:${e.t}]`, '', ...(it ? [quote(it.statement), ''] : []));
+      out.push(e.note.text, '', `*Edited ${e.note.updated.slice(0, 10)}*`, '');
+    });
+  });
+  return out.join('\n');
+}
+
+// ---------- matrix ----------
+function viewMatrix() {
+  const papers = D.papers.filter(paperPass);
+  const m = {}; let max = 1;
+  PARAS.forEach(p => {
+    if ((p.noise && !S.noise) || !paperPass(p.paper)) return;
+    p.labels.forEach(x => {
+      if (x.v < S.min) return;
+      const k = p.paper.id + '|' + x.l; m[k] = (m[k] || 0) + 1; max = Math.max(max, m[k]);
+    });
+  });
+  const used = Object.keys(LABELS).filter(id => papers.some(pp => m[pp.id + '|' + id]));
+  const head = `<tr><th class="corner">Paper \\ label</th>${used.map(id =>
+    `<th class="lh" data-act="gotolabel" data-l="${id}" title="${esc(LABELS[id].description)}">${esc(labelName(id))}</th>`).join('')}</tr>`;
+  const rows = papers.map(pp => `<tr><th data-act="paper" data-p="${esc(pp.id)}" title="${esc(pp.title)}">${esc(pp.short)}</th>${used.map(id => {
+    const n = m[pp.id + '|' + id] || 0;
+    const a = n ? 0.15 + 0.85 * n / max : 0;
+    return `<td class="c" data-act="cell" data-p="${esc(pp.id)}" data-l="${id}" style="background:color-mix(in srgb, var(--accent) ${Math.round(a * 100)}%, transparent);${a > .55 ? 'color:var(--accent-ink)' : ''}">${n || ''}</td>`;
+  }).join('')}</tr>`).join('');
+  const body = `<div class="summary"><span>Paragraphs per paper and label, importance</span>
+      <span style="display:inline-flex">${seg('min', [[1, '1+'], [2, '2+'], [3, '3']])}</span><span>· click a cell to read those paragraphs</span></div>
+    ${used.length ? `<div class="mwrap"><table class="matrix"><thead>${head}</thead><tbody>${rows}</tbody></table></div>`
+                  : '<p class="empty">No labeled paragraphs match.</p>'}`;
+  layout(paperFilters() + clearAll(), body, true);
+}
+
+// ---------- years ----------
+function viewYears() {
+  const papers = D.papers.filter(p => paperPass(p) && matchQ([p.title, p.short, p.summary, (p.authors || []).join(' ')].join(' ').toLowerCase()));
+  const dated = papers.filter(p => p.year), undated = papers.length - dated.length;
+  const by = {};
+  dated.forEach(p => (by[p.year] ||= []).push(p));
+  const years = Object.keys(by).map(Number);
+  let body;
+  if (!years.length) body = '<p class="empty">No papers with a publication year match these filters.</p>';
+  else {
+    const y0 = Math.min(...years), y1 = Math.max(...years);
+    const max = Math.max(...Object.values(by).map(a => a.length));
+    const span = y1 - y0 + 1, step = span <= 20 ? 1 : span <= 50 ? 5 : 10;
+    const anyUn = dated.some(p => !p.labeled);
+    const bars = [], ticks = [];
+    for (let y = y0; y <= y1; y++) {
+      const ps = by[y] || [], un = ps.filter(p => !p.labeled).length;
+      const tip = ps.length ? `${y}: ${ps.length} paper${ps.length > 1 ? 's' : ''}\n` + ps.map(p => p.short + (p.labeled ? '' : ' (not labeled)')).join('\n') : `${y}: none`;
+      bars.push(`<div class="bar ${ps.length ? '' : 'zero'}" ${ps.length ? `data-act="yearbar" data-y="${y}"` : ''} title="${esc(tip)}">
+        ${ps.length ? `<span class="n">${ps.length}</span>` : ''}
+        <div class="col" style="height:${(ps.length / max * 100).toFixed(1)}%">${un ? `<i class="un" style="flex:${un}"></i>` : ''}${ps.length - un ? `<i style="flex:${ps.length - un}"></i>` : ''}</div></div>`);
+      ticks.push(`<span>${y % step === 0 || step === 1 ? y : ''}</span>`);
+    }
+    body = `<div class="card"><div class="hist">${bars.join('')}</div><div class="histx">${ticks.join('')}</div>
+      ${anyUn ? '<div class="legend"><span><i></i>labeled</span><span><i class="un"></i>not labeled yet</span></div>' : ''}</div>`;
+  }
+  const summary = `<div class="summary"><span><b>${papers.length}</b> of ${D.papers.length} papers by year of publication${undated ? ` · ${undated} without a year` : ''} · click a bar to list those papers</span></div>`;
+  layout(searchBox('title, author, summary…') + paperFilters() + clearAll(), summary + body, true);
+}
+
+// ---------- taxonomy ----------
+function viewTaxonomy() {
+  const tot = {};
+  PARAS.forEach(p => !p.noise && p.labels.forEach(x => { (tot[x.l] ||= [0, 0, 0, 0])[x.v]++; }));
+  const sugg = {};
+  D.papers.forEach(pp => pp.suggested_labels.forEach(s => {
+    const k = s.id || s.name; (sugg[k] ||= { ...s, papers: [] }).papers.push(pp.short);
+  }));
+  root.innerHTML = `<main class="tax">
+    <p class="summary">Taxonomy version ${esc(D.taxonomy.version)}. Edit <code>taxonomy.yaml</code> to change the labels and <code>paper_fields.yaml</code> to change the paper profile.</p>
+    <h2>Importance levels</h2>
+    <div class="lvl">${Object.entries(LEVELS).map(([k, v]) => `<div>${pips(+k)} <b>${esc(v.name)}</b></div><div class="sub">${esc(v.description)}</div>`).join('')}</div>
+    ${CATS.map(c => `<h2>${esc(c.name)}</h2><dl>${c.labels.map(l => {
+      const t = tot[l.id] || [0, 0, 0, 0];
+      return `<dt><button class="linkbtn" style="font-weight:600;font-size:15px" data-act="gotolabel" data-l="${l.id}">${esc(l.name)}</button><code>${l.id}</code>
+        <code>L1 ${t[1]} · L2 ${t[2]} · L3 ${t[3]}</code></dt><dd>${esc(l.description)}</dd>`;
+    }).join('')}</dl>`).join('')}
+    <h2>Paragraph functions</h2>
+    <p class="sub">One per paragraph, independent of the labels: what kind of content it is.</p>
+    <dl>${FUNCTIONS.map(f => `<dt>${esc(f.name)}<code>${esc(f.id)}</code><code>${PARAS.filter(p => p.fn === f.id).length} paragraphs</code></dt><dd>${esc(f.description)}</dd>`).join('')}</dl>
+    <h2>Labels suggested by the labeling agent</h2>
+    ${Object.keys(sugg).length ? `<dl>${Object.values(sugg).map(s => `<dt>${esc(s.name || s.id)}<code>${esc(s.id || '')}</code><code>${s.papers.length} paper(s): ${esc(s.papers.join(', '))}</code></dt>
+      <dd>${esc(s.description || '')}${s.why ? ` <i>(${esc(s.why)})</i>` : ''}</dd>`).join('')}</dl>` : '<p class="sub">None so far.</p>'}
+    <h2>Paper profile fields (v${esc(D.fields?.version || '?')})</h2>
+    <dl>${FIELDS.map(f => `<dt>${esc(f.name)}<code>${esc(f.id)} · ${esc(f.type)}${f.facet ? ' · filter' : ''}</code></dt>
+      <dd>${esc(f.description)}${f.options ? `<br><span class="sub">Options: ${esc(f.options.join(' · '))}</span>` : ''}</dd>`).join('')}</dl>
+  </main>`;
+}
+
+// ---------- modal (reference preview) ----------
+function renderModal() {
+  const el = document.getElementById('modal');
+  el.style.zIndex = document.getElementById('pdfv').className === 'on' ? 40 : '';  // e.g. an error saving a note in the reader
+  if (!modal) { el.className = ''; el.innerHTML = ''; return; }
+  if (modal.note) {  // one of the user's notes, opened from a [note:...] reference
+    const { pid, t } = modal.note, pp = PAPER[pid], target = pp && (t === 'paper' ? null : t[0] === 'p' ? pp.pmap[t] : pp.fmap[t]);
+    el.className = 'on';
+    el.innerHTML = `<div class="box"><h3>Your note on ${t === 'paper' ? 'the paper' : (t[0] === 'p' ? 'paragraph ' : 'finding ') + esc(t)} · ${esc(pp?.short || pid)}</h3>
+      ${noteOf(pid, t) ? notePanel('modal', pid, t, true) : '<p class="sub">This note has been deleted since it was cited.</p>'}
+      ${target ? (t[0] === 'p' ? card(target) : findingCard(target)) : pp && t === 'paper' ? `<p class="sub">${esc(pp.title)}</p>` : ''}
+      <div class="actions" style="justify-content:flex-end"><button class="btn" data-act="closemodal">Close</button></div></div>`;
+    return;
+  }
+  if (modal.del || modal.error) {
+    const [pid, x] = (modal.del || '').split(':');
+    const p = PAPER[pid]?.pmap[x];
+    const cited = p ? p.paper.findings.filter(f => f.paragraphs.includes(x)).map(f => f.id) : [];
+    el.className = 'on';
+    el.innerHTML = modal.error
+      ? `<div class="box"><h3>Could not save</h3><p>${esc(modal.error)}</p>
+          <div class="actions" style="justify-content:flex-end"><button class="btn" data-act="closemodal">Close</button></div></div>`
+      : `<div class="box"><h3>Are you sure you want to delete ${esc(p.paper.short)} ${esc(x)}?</h3>
+          <div class="card"><p class="text" style="margin:0">${esc(p.text)}</p></div>
+          <p class="sub">It is marked as noise in <code>data/labels/${esc(pid)}.json</code>, so it disappears from the lists, counts and similarity results.
+            Its labels and function are kept in the file, so you can restore it later (tick "show noise paragraphs" and click Restore).
+            ${cited.length ? `<br><b>Note:</b> finding${cited.length > 1 ? 's' : ''} ${esc(cited.join(', '))} still cite${cited.length > 1 ? '' : 's'} this paragraph.` : ''}</p>
+          <div class="actions" style="justify-content:flex-end">
+            <button class="btn" data-act="closemodal">Cancel</button>
+            <button class="btn danger" data-act="delyes" data-k="${esc(modal.del)}">Yes, delete</button></div></div>`;
+    return;
+  }
+  const pp = PAPER[modal.pid];
+  let inner;
+  if (!pp) inner = `<p>Unknown paper <code>${esc(modal.pid)}</code>.</p>`;
+  else if (modal.x.startsWith('f')) {
+    const f = pp.fmap[modal.x];
+    inner = f ? `<h3>${esc(pp.short)} · finding ${esc(f.id)}</h3>${findingCard(f)}
+      ${f.paragraphs.map(x => pp.pmap[x] ? card(pp.pmap[x]) : '').join('')}` : `<p>Finding ${esc(modal.x)} not found.</p>`;
+  } else {
+    const p = pp.pmap[modal.x];
+    inner = p ? `<h3>${esc(pp.title)}</h3>${card(p)}` : `<p>Paragraph ${esc(modal.x)} not found.</p>`;
+  }
+  el.className = 'on';
+  el.innerHTML = `<div class="box">${inner}<div class="actions" style="justify-content:flex-end">
+    ${pp && modal.x.startsWith('p') ? `<button class="btn" data-act="gotopara" data-p="${esc(modal.pid)}" data-x="${esc(modal.x)}">Show in paper</button>` : ''}
+    <button class="btn" data-act="closemodal">Close</button></div></div>`;
+}
+async function editParagraph(action, key) {
+  const [pid, x] = key.split(':');
+  const p = PAPER[pid]?.pmap[x];
+  try {
+    if (!location.protocol.startsWith('http')) throw new Error('Deleting needs the app server. Open the app with open_app.bat.');
+    const r = await fetch('/api/' + action, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ paper: pid, para: x }) });
+    const res = await r.json().catch(() => null);
+    if (!r.ok || !res) throw new Error(res?.error || (r.status === 501
+      ? 'The running server is an older version that cannot save. Close the "Lit review server" window and start open_app.bat again.'
+      : `Server error ${r.status}.`));
+    p.noise = action === 'delete'; p.deleted = p.noise;
+    p.labels = res.labels.filter(e => LABELS[e.label]).map(e => ({ l: e.label, v: e.level, ...(e.note ? { n: e.note } : {}) }));
+    p.lmap = Object.fromEntries(p.labels.map(e => [e.l, e.v]));
+    p.fn = res.fn;
+    modal = null; render();
+  } catch (err) {
+    modal = { error: err.message }; renderModal();
+  }
+}
+function gotoPara(pid, x) {
+  modal = null;
+  const i = PAPER[pid].pmap[x]?.i || 0;
+  set({ view: 'paragraphs', paper: pid, sel: [], q: '' });
+  limit = Math.max(100, i + 20); render();
+  requestAnimationFrame(() => {
+    const el = document.getElementById(`para-${pid}:${x}`);
+    if (el) { el.scrollIntoView({ block: 'center' }); el.classList.add('flash'); }
+  });
+}
+
+// ---------- PDF viewer (PDF.js, so PDFs open inside the app instead of being downloaded) ----------
+const PDFJS_CDN = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+const readerPrefs = (() => { try { return JSON.parse(localStorage.getItem('litReader') || '{}'); } catch { return {}; } })();
+const pdfv = { doc: null, url: '', title: '', pid: '', page: 1, zoom: 1, token: 0, notesOn: true, scale: 1, pageObjs: [], wraps: [],
+  boxes: {}, texts: {}, placeRun: 0, focus: null, hot: null, bookmarks: [], tocPos: null, tocPid: '', curSec: -1,
+  side: readerPrefs.side ?? true, tab: readerPrefs.tab || 'toc', sel: [], min: 2, mode: 'any', mi: -1,
+  sq: '', hits: [], hi: -1, searchRun: 0 };
+function pdfLink(paper, page, text) {
+  if (!paper.source_pdf) return '';
+  const href = '../' + esc(paper.source_pdf.split('\\').join('/')) + '#page=' + page;
+  return `<a class="linkbtn" href="${href}" target="_blank" data-act="pdf" data-page="${page}" data-p="${esc(paper.id)}" data-title="${esc(paper.short)}">${text}</a>`;
+}
+function loadPdfJs() {
+  if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = PDFJS_CDN + 'pdf.min.js';
+    s.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_CDN + 'pdf.worker.min.js'; resolve(window.pdfjsLib); };
+    s.onerror = () => reject(new Error('Could not load the PDF viewer (no internet connection?)'));
+    document.head.appendChild(s);
+  });
+}
+const readerOn = () => !!pdfv.wraps[0]?.isConnected;
+function saveReaderPrefs() { try { localStorage.setItem('litReader', JSON.stringify({ side: pdfv.side, tab: pdfv.tab })); } catch { /* private window */ } }
+function closePdf() {  // false when the user keeps the reader open to save a note first
+  const ids = [...drafts.keys()].filter(k => k.startsWith('reader>'));
+  if (ids.some(isDirty) && !confirm('Close the reader and discard your unsaved note?')) return false;
+  ids.forEach(k => drafts.delete(k));
+  const el = document.getElementById('pdfv');
+  pdfv.token++; pdfv.wraps = []; pdfv.searchRun++;
+  el.className = ''; el.innerHTML = '';
+  return true;
+}
+async function openPdf(url, page, title, pid) {
+  if (readerOn() && !closePdf()) return;
+  const el = document.getElementById('pdfv');
+  el.className = 'on';
+  el.innerHTML = `<div class="pbox"><div class="pbar"><span class="ttl">Loading ${esc(title)}…</span>
+    <button class="btn" data-act="pdfclose">Close</button></div><div class="pbody"></div></div>`;
+  try {
+    const lib = await loadPdfJs();
+    if (pdfv.url !== url) {
+      const doc = await lib.getDocument(url).promise;
+      pdfv.pageObjs = await Promise.all(Array.from({ length: doc.numPages }, (_, i) => doc.getPage(i + 1)));
+      Object.assign(pdfv, { doc, url, zoom: 1, boxes: {}, texts: {}, tocPos: null, bookmarks: flatOutline(await doc.getOutline().catch(() => null)) });
+    }
+    // labels and search always start empty
+    Object.assign(pdfv, { title, pid: PAPER[pid] ? pid : '', sel: [], mi: -1, sq: '', hits: [], hi: -1, curSec: -1 });
+    if (pdfv.tocPid !== pdfv.pid) { pdfv.tocPid = pdfv.pid; pdfv.tocPos = null; }
+    buildReader(Math.min(Math.max(1, page || 1), pdfv.doc.numPages));
+  } catch (err) {
+    el.querySelector('.pbody').innerHTML = `<p style="color:#fff">${esc(err.message)}.
+      <a style="color:#fff" href="${esc(url)}#page=${page}" target="_blank">Open the PDF directly</a></p>`;
+  }
+}
+function flatOutline(items, depth = 0, out = []) {  // the PDF's own bookmarks, for papers without a section outline
+  for (const it of items || []) { out.push({ title: it.title, dest: it.dest, depth }); flatOutline(it.items, depth + 1, out); }
+  return out;
+}
+// The reader: all pages under each other in one scrolling column (canvases drawn only near the visible part).
+// Left: a sidebar with the paper's contents and its labels (selected labels shade their paragraphs on the page).
+// Right: the user's notes, each next to its paragraph; hovering a paragraph shows "+ note" to write one.
+// Toolbar: search in the PDF text.
+function buildReader(page, frac = 0) {
+  const el = document.getElementById('pdfv'), pid = pdfv.pid;
+  ++pdfv.token;
+  const notes = pid ? readerNotes(pid) : [], saved = notes.filter(q => q.note).length;
+  const side = !!pid && pdfv.notesOn && (saved > 0 || CAN_SAVE), left = !!pid && pdfv.side;
+  const menu = pid && CAN_SAVE ? `<select class="pnotesel" data-pdfsel title="Write a note on a paragraph picked from a list, e.g. when hovering does not find it on the page">
+      <option value="">Note on…</option><option value="paper">the whole paper</option>
+      ${Object.entries(PAPER[pid].paragraphs.filter(p => !p.noise).reduce((g, p) => ((g[p.page] ||= []).push(p), g), {})).map(([n, ps]) =>
+        `<optgroup label="Page ${n}">${ps.map(p => `<option value="${p.id}">${p.id} · ${esc(p.text.slice(0, 60))}</option>`).join('')}</optgroup>`).join('')}
+    </select>` : '';
+  el.innerHTML = `<div class="pbox ${side ? 'wide' : ''} ${left ? 'hasside' : ''}"><div class="pbar">
+      ${pid ? `<button class="btn ${left ? 'on' : ''}" data-act="pdfside" title="Show or hide the sidebar with the contents and labels of this paper">☰</button>` : ''}
+      <span class="ttl">${esc(pdfv.title)}</span>
+      <button class="btn" data-act="pdfnav" data-d="-1" title="Previous page (←)">‹</button>
+      <span class="pnum"></span>
+      <button class="btn" data-act="pdfnav" data-d="1" title="Next page (→)">›</button>
+      <button class="btn" data-act="pdfzoom" data-d="-1" title="Zoom out">−</button>
+      <button class="btn" data-act="pdfzoom" data-d="1" title="Zoom in">+</button>
+      <span class="psearch"><input type="search" data-psearch placeholder="Search in PDF (Ctrl+F)" value="${esc(pdfv.sq)}"><span class="phits"></span>
+        <button class="btn" data-act="pdfhit" data-d="-1" title="Previous hit (Shift+Enter)">↑</button><button class="btn" data-act="pdfhit" data-d="1" title="Next hit (Enter)">↓</button></span>
+      ${saved || (pid && CAN_SAVE) ? `<button class="btn ${side ? 'on' : ''}" data-act="pdfnotes" title="Show or hide your notes on this paper next to the pages">My notes (${saved})</button>` : ''}
+      ${menu}
+      <a class="btn" href="${esc(pdfv.url)}#page=${page}" target="_blank" style="text-decoration:none">New tab</a>
+      <button class="btn" data-act="pdfclose">Close</button></div>
+    <div class="pmain">${left ? '<div class="pside"></div>' : ''}
+      <div class="pbody" tabindex="-1"><div class="pscroll"><div class="ppages"></div>${side ? '<div class="pnotes"></div>' : ''}</div></div></div></div>`;
+  const body = el.querySelector('.pbody'), pagesEl = el.querySelector('.ppages');
+  const sizes = pdfv.pageObjs.map(pg => pg.getViewport({ scale: 1 }));
+  const avail = Math.max(200, body.clientWidth - 26 - (side ? 314 : 0));
+  pdfv.scale = avail / Math.max(...sizes.map(v => v.width)) * pdfv.zoom;
+  pagesEl.innerHTML = sizes.map((v, i) =>
+    `<div class="ppage" data-n="${i + 1}" style="width:${v.width * pdfv.scale}px;height:${v.height * pdfv.scale}px"></div>`).join('');
+  pdfv.wraps = [...pagesEl.children];
+  pdfv.hot = null; pdfv.curSec = -1;
+  const w = pdfv.wraps[page - 1];
+  body.scrollTop = w.offsetTop - 12 + frac * w.offsetHeight;
+  body.addEventListener('scroll', readerScrolled, { passive: true });
+  renderReaderSide();
+  drawSearch();
+  readerScrolled(); body.focus({ preventScroll: true });
+  if (side) placeReaderNotes(notes);
+}
+async function drawReaderPage(wrap) {
+  if (wrap.dataset.drawn) return;
+  wrap.dataset.drawn = '1';
+  const pg = pdfv.pageObjs[wrap.dataset.n - 1], dpr = window.devicePixelRatio || 1;
+  const vp = pg.getViewport({ scale: pdfv.scale * dpr }), canvas = document.createElement('canvas');
+  canvas.width = vp.width; canvas.height = vp.height;
+  canvas.style.width = '100%'; canvas.style.height = '100%';
+  wrap.prepend(canvas);
+  paraLayer(wrap);
+  wrap._task = pg.render({ canvasContext: canvas.getContext('2d'), viewport: vp });
+  try { await wrap._task.promise; } catch { /* cancelled: the page scrolled far out of view */ }
+}
+function freeReaderPage(wrap) {
+  if (!wrap.dataset.drawn) return;
+  wrap._task?.cancel(); wrap.querySelector('canvas')?.remove(); delete wrap.dataset.drawn;
+}
+function readerPos() {  // { page, frac }: the page at the top third of the view, and how far it is scrolled
+  const body = document.querySelector('#pdfv .pbody'), y = body.scrollTop + body.clientHeight / 3;
+  let w = pdfv.wraps[0];
+  for (const x of pdfv.wraps) { if (x.offsetTop > y) break; w = x; }
+  return { page: +w.dataset.n, frac: Math.max(0, (body.scrollTop + 12 - w.offsetTop) / w.offsetHeight) };
+}
+function readerScrolled() {  // draw the pages near the view, drop far ones (long papers would eat memory), update page no.
+  const body = document.querySelector('#pdfv .pbody'), bar = document.querySelector('#pdfv .pbar');
+  if (!body || !readerOn()) return;
+  const top = body.scrollTop, bottom = top + body.clientHeight;
+  for (const w of pdfv.wraps) {
+    const y0 = w.offsetTop, y1 = y0 + w.offsetHeight;
+    if (y1 > top - 1500 && y0 < bottom + 1500) drawReaderPage(w);
+    else if (y1 < top - 4000 || y0 > bottom + 4000) freeReaderPage(w);
+  }
+  const { page } = readerPos(), n = pdfv.doc.numPages;
+  pdfv.page = page;
+  bar.querySelector('.pnum').textContent = `page ${page} / ${n}`;
+  bar.querySelector('[data-act=pdfnav][data-d="-1"]').disabled = page <= 1;
+  bar.querySelector('[data-act=pdfnav][data-d="1"]').disabled = page >= n;
+  markCurrentSection();
+}
+const readerBody = () => document.querySelector('#pdfv .pbody');
+function readerGoto(page) {
+  const w = pdfv.wraps[Math.min(Math.max(1, page), pdfv.doc.numPages) - 1];
+  readerBody().scrollTo({ top: w.offsetTop - 12 });
+}
+// Scroll so paragraph x is near the top of the view and flash its outline.
+async function readerScrollToPara(x) {
+  const a = await paraAnchor(pdfv.pid, x);
+  if (!a || !readerOn()) return;
+  const w = pdfv.wraps[a.page - 1];
+  readerBody().scrollTo({ top: w.offsetTop + (a.y || 0) * w.offsetHeight - 50 });
+  setTimeout(() => {
+    const els = document.querySelectorAll(`#pdfv .ppara[data-para="${CSS.escape(x)}"]`);
+    els.forEach(e => e.classList.add('flash'));
+    setTimeout(() => els.forEach(e => e.classList.remove('flash')), 1400);
+  }, 120);
+}
+async function readerGotoDest(dest) {  // a PDF bookmark
+  const doc = pdfv.doc;
+  if (typeof dest === 'string') dest = await doc.getDestination(dest);
+  if (!Array.isArray(dest)) return;
+  const page = await doc.getPageIndex(dest[0]) + 1, w = pdfv.wraps[page - 1];
+  let y = 0;
+  if (dest[1]?.name === 'XYZ' && dest[3] != null) {
+    const vp = pdfv.pageObjs[page - 1].getViewport({ scale: 1 });
+    y = Math.max(0, vp.convertToViewportPoint(0, dest[3])[1] / vp.height);
+  }
+  readerBody().scrollTo({ top: w.offsetTop + y * w.offsetHeight - 12 });
+}
+function readerRebuild() { const { page, frac } = readerPos(); buildReader(page, frac); }
+// After render() (a note saved, edited, deleted): bring the notes column and the sidebar up to date.
+function readerSync() {
+  if (!readerOn() || !pdfv.pid) return;
+  const notes = readerNotes(pdfv.pid), btn = document.querySelector('#pdfv [data-act=pdfnotes]');
+  if (btn) btn.textContent = `My notes (${notes.filter(q => q.note).length})`;
+  if (document.querySelector('#pdfv .pnotes')) placeReaderNotes(notes);
+  renderReaderSide();
+}
+
+// ----- sidebar: contents and labels -----
+function readerToc() {  // the sections of the open paper, from the section number/title on its paragraphs
+  const pp = PAPER[pdfv.pid];
+  if (pp._toc) return pp._toc;
+  const out = [];
+  let key = null;
+  for (const p of pp.paragraphs) {
+    if (p.noise) continue;
+    const k = p.sno + '|' + p.section;
+    if (k !== key) { key = k; out.push({ sno: p.sno, title: p.section, sty: p.sty, x: p.id, page: p.page, paras: [] }); }
+    out.at(-1).paras.push(p.id);
+  }
+  return pp._toc = out;
+}
+function readerMatch(p) {  // 0, or the highest level among the selected labels when p matches the label selection
+  if (!p || p.noise || !pdfv.sel.length) return 0;
+  const lv = pdfv.sel.map(l => p.lmap[l] || 0);
+  const ok = pdfv.mode === 'all' ? lv.every(v => v >= pdfv.min) : lv.some(v => v >= pdfv.min);
+  return ok ? Math.max(...lv) : 0;
+}
+const readerMatches = () => PAPER[pdfv.pid].paragraphs.filter(readerMatch);
+function renderReaderSide() {
+  const el = document.querySelector('#pdfv .pside');
+  if (!el) return;
+  const tabs = `<div class="seg ptabs">${[['toc', 'Contents'], ['labels', 'Labels']].map(([t, n]) =>
+    `<button data-act="pdftab" data-t="${t}" class="${pdfv.tab === t ? 'on' : ''}">${n}${t === 'labels' && pdfv.sel.length ? ` (${pdfv.sel.length})` : ''}</button>`).join('')}</div>`;
+  el.innerHTML = tabs + (pdfv.tab === 'labels' ? readerLabelsHtml() : readerTocHtml());
+  pdfv.curSec = -1;
+  markCurrentSection();
+}
+function readerTocHtml() {
+  const pp = PAPER[pdfv.pid], toc = readerToc();
+  if (toc.length <= 1 && pdfv.bookmarks?.length) {
+    return `<p class="sub">No section outline for this paper; these are the PDF's own bookmarks.</p><div class="ptoc">${pdfv.bookmarks.map((b, i) =>
+      `<button class="ptoci" data-act="pdfbm" data-i="${i}" style="padding-left:${6 + b.depth * 14}px"><span class="t">${esc(b.title)}</span></button>`).join('')}</div>`;
+  }
+  const n = NOTES[pdfv.pid] || {}, noted = {}, hits = {};
+  Object.keys(n.paragraphs || {}).forEach(x => noted[x] = (noted[x] || 0) + 1);
+  Object.keys(n.findings || {}).forEach(f => { const x = pp.findings.find(q => q.id === f)?.paragraphs?.[0]; if (x) noted[x] = (noted[x] || 0) + 1; });
+  pdfv.hits.forEach(h => { if (h.x) hits[h.x] = (hits[h.x] || 0) + 1; });
+  const sum = (s, m) => s.paras.reduce((t, x) => t + (m[x] || 0), 0);
+  return `${pp.outline_src === 'auto' ? '<p class="sub">Automatic outline guess; not yet checked by the labeler.</p>' : ''}
+    <div class="ptoc">${toc.map((s, i) => {
+      const depth = s.sno ? s.sno.split('.').filter(Boolean).length - 1 : 0;
+      const nn = sum(s, noted), lm = pdfv.sel.length ? s.paras.filter(x => readerMatch(pp.pmap[x])).length : 0, sh = sum(s, hits);
+      const name = STY[s.sty]?.name || s.sty;
+      return `<button class="ptoci" data-act="pdftoc" data-i="${i}" style="padding-left:${6 + depth * 14}px" title="${esc([s.sno, s.title].filter(Boolean).join(' ') + (name ? ' (' + name + ')' : '') + ', page ' + s.page)}">
+        ${s.sno ? `<span class="secno">${esc(s.sno)}</span> ` : ''}<span class="t">${esc(s.title || '(untitled)')}</span>
+        <span class="pbadges">${nn ? `<span class="pb note" title="Your notes in this section">✎ ${nn}</span>` : ''}${lm ? `<span class="pb lab" title="Paragraphs matching the selected labels">${lm}</span>` : ''}${sh ? `<span class="pb hit" title="Search hits">${sh}</span>` : ''}</span></button>`;
+    }).join('')}</div>`;
+}
+function readerLabelsHtml() {
+  const pp = PAPER[pdfv.pid], counts = {};
+  pp.paragraphs.forEach(p => !p.noise && p.labels.forEach(x => { if (x.v >= pdfv.min) counts[x.l] = (counts[x.l] || 0) + 1; }));
+  const rseg = (k, opts) => `<div class="seg">${opts.map(([v, n]) =>
+    `<button data-act="pdfset" data-k="${k}" data-v="${v}" class="${String(pdfv[k]) === String(v) ? 'on' : ''}">${n}</button>`).join('')}</div>`;
+  const matches = readerMatches();
+  const list = pdfv.sel.length ? `<div class="pmatch"><div class="row"><b>${matches.length} paragraph${matches.length === 1 ? '' : 's'}</b>
+      <button class="btn" data-act="pdfmatch" data-d="-1" title="Previous match">↑</button><button class="btn" data-act="pdfmatch" data-d="1" title="Next match">↓</button>
+      <button class="linkbtn" data-act="pdfset" data-k="sel" data-v="">clear</button></div>
+    <div class="pmlist">${matches.map((p, i) => `<button class="ptoci ${i === pdfv.mi ? 'cur' : ''}" data-act="pdfmatchi" data-i="${i}" title="${esc(p.text.slice(0, 300))}">
+      <span class="secno">p.${p.page}</span> <span class="t">${esc(p.text.slice(0, 80))}</span></button>`).join('') || '<p class="sub">No paragraph in this paper matches.</p>'}</div></div>` : '';
+  return `<div class="ctl"><label>Minimum importance</label>${rseg('min', [[1, '1+'], [2, '2+'], [3, '3']])}</div>
+    ${pdfv.sel.length > 1 ? `<div class="ctl"><label>Selected labels must</label>${rseg('mode', [['any', 'match any'], ['all', 'match all']])}</div>` : ''}
+    ${list}
+    ${CATS.map(c => `<div class="cat"><h3>${esc(c.name)}</h3>${c.labels.map(l => {
+      const k = counts[l.id] || 0;
+      return `<button class="lab ${pdfv.sel.includes(l.id) ? 'on' : ''} ${k ? '' : 'zero'}" data-act="pdflab" data-l="${l.id}" title="${esc(l.description)}">
+        <span>${esc(l.name)}</span><span class="n">${k}</span></button>`;
+    }).join('')}</div>`).join('')}
+    <p class="sub" style="margin-top:14px">Count = paragraphs in this paper. Click a label to shade its paragraphs on the page (darker = more important); Ctrl/⌘-click adds it.</p>`;
+}
+// Shade the outlined paragraphs that match the label selection (within one page layer, or all).
+function shadeLabels(root = document.querySelector('#pdfv')) {
+  const pp = PAPER[pdfv.pid];
+  root?.querySelectorAll('.ppara').forEach(e => {
+    const v = readerMatch(pp.pmap[e.dataset.para]);
+    e.classList.toggle('lv1', v === 1); e.classList.toggle('lv2', v === 2); e.classList.toggle('lv3', v === 3);
+  });
+}
+function readerLabelsChanged() { pdfv.mi = -1; shadeLabels(); renderReaderSide(); }
+function readerMatchGo(i) {
+  const m = readerMatches();
+  if (!m.length) return;
+  pdfv.mi = (i + m.length) % m.length;
+  document.querySelectorAll('#pdfv .pmlist .ptoci').forEach((b, k) => b.classList.toggle('cur', k === pdfv.mi));
+  document.querySelector('#pdfv .pmlist .ptoci.cur')?.scrollIntoView({ block: 'nearest' });
+  readerScrollToPara(m[pdfv.mi].id);
+}
+// Highlight the section being read in the contents (the last one starting above the top quarter of the view).
+async function markCurrentSection() {
+  const el = document.querySelector('#pdfv .pside .ptoc');
+  if (!el || pdfv.tab !== 'toc' || !pdfv.pid) return;
+  const toc = readerToc();
+  if (toc.length <= 1) return;
+  if (!pdfv.tocPos) {
+    pdfv.tocPos = 'loading';
+    const pos = await Promise.all(toc.map(s => paraAnchor(pdfv.pid, s.x).catch(() => null)));
+    pdfv.tocPos = pos;
+  }
+  if (pdfv.tocPos === 'loading' || !readerOn()) return;
+  const body = readerBody(), y = body.scrollTop + body.clientHeight / 4;
+  let cur = 0;
+  toc.forEach((s, i) => {
+    const a = pdfv.tocPos[i] || { page: s.page, y: 0 }, w = pdfv.wraps[a.page - 1];
+    if (w && w.offsetTop + (a.y || 0) * w.offsetHeight <= y) cur = i;
+  });
+  if (cur === pdfv.curSec) return;
+  pdfv.curSec = cur;
+  const btns = document.querySelectorAll('#pdfv .pside .ptoc .ptoci');
+  btns.forEach((b, i) => b.classList.toggle('cur', i === cur));
+  btns[cur]?.scrollIntoView({ block: 'nearest' });
+}
+
+// ----- notes column -----
+// Open the editor for a note on paragraph t (or 'paper') in the notes column.
+function readerNote(t) {
+  const id = panelId('reader', pdfv.pid, t);
+  if (!drafts.has(id)) drafts.set(id, noteOf(pdfv.pid, t)?.text || '');
+  pdfv.focus = id;
+  if (pdfv.notesOn) readerSync(); else { pdfv.notesOn = true; readerRebuild(); }
+}
+// Notes on the open paper, plus notes being written in the reader: the paper note first (or a "+ Paper note"
+// button), then paragraph and finding notes (a finding sits at its first paragraph).
+function readerNotes(pid) {
+  const pp = PAPER[pid], n = NOTES[pid] || {}, pre = `reader>${pid}:`;
+  const ts = new Set([...(n.paper ? ['paper'] : []), ...Object.keys(n.paragraphs || {}), ...Object.keys(n.findings || {}),
+    ...[...drafts.keys()].filter(k => k.startsWith(pre)).map(k => k.slice(pre.length))]);
+  const out = [...ts].map(t => ({ t, note: noteOf(pid, t),
+    x: t === 'paper' ? null : t[0] === 'p' ? t : pp.findings.find(q => q.id === t)?.paragraphs?.[0] }));
+  if (CAN_SAVE && !ts.has('paper')) out.push({ t: 'addpaper', x: null });
+  return out;
+}
+
+// ----- page text, paragraph outlines -----
+const normText = s => s.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g, '');
+// The text of page n, normalized (lower case, letters and digits only) so it matches across line breaks,
+// hyphenation and accents: { items, s, at: char -> text item, ci: char -> index in that item's string, vp }.
+function pageText(n) {
+  return pdfv.texts[n] ||= pdfv.pageObjs[n - 1].getTextContent().then(tc => {
+    let s = '';
+    const at = [], ci = [];
+    tc.items.forEach((it, k) => {
+      const str = it.str || '';
+      for (let i = 0; i < str.length; i++) {
+        const t = normText(str[i]);
+        s += t;
+        for (let j = 0; j < t.length; j++) { at.push(k); ci.push(i); }
+      }
+    });
+    return { items: tc.items, s, at, ci, vp: pdfv.pageObjs[n - 1].getViewport({ scale: 1 }) };
+  });
+}
+// Where a paragraph starts in the normalized page text s, by its first characters (or a bit later on, when the
+// start does not match); -1 if not found.
+function findStart(s, target) {
+  for (const [off, len] of [[0, 60], [0, 30], [30, 30], [60, 30], [0, 16]]) {
+    const needle = target.slice(off, off + len);
+    let pos;
+    if (needle.length < 12 || (pos = s.indexOf(needle)) < 0) continue;
+    return Math.max(0, pos - off);
+  }
+  return -1;
+}
+// The paragraphs on page n: { paras: { id: { noise, rects: [[x0, y0, x1, y1], ...] } }, spans: [{ x, a, b }] }, rects
+// in fractions of the page size (one per column the paragraph runs through), spans as ranges in the page text.
+// The extraction has no coordinates, so each paragraph's text is looked up in the PDF.js text of the page: it runs
+// from its start to the next paragraph's start (at most its own length). The end of a paragraph that started on an
+// earlier page is found as the longest end piece of its text above the first paragraph that starts here.
+function pageBoxes(n) { return pdfv.boxes[n] ||= computeBoxes(n); }
+async function computeBoxes(n) {
+  const { items, s, at, vp } = await pageText(n), pp = PAPER[pdfv.pid], out = { paras: {}, spans: [] };
+  const found = [];
+  for (const p of pp.paragraphs) {
+    if (p.page !== n) continue;
+    const tg = normText(p.text), pos = findStart(s, tg);
+    if (pos >= 0) found.push({ p, pos, len: tg.length });
+  }
+  found.sort((a, b) => a.pos - b.pos);
+  const prev = pp.paragraphs.filter(p => p.page < n && !p.noise).at(-1);
+  if (prev) {
+    const tg = normText(prev.text), head = s.slice(0, found[0]?.pos ?? s.length);
+    let lo = 0, hi = Math.min(tg.length, head.length);
+    while (lo < hi) { const k = (lo + hi + 1) >> 1; if (head.includes(tg.slice(-k))) lo = k; else hi = k - 1; }
+    if (lo >= 20) found.unshift({ p: prev, pos: head.indexOf(tg.slice(-lo)), len: lo });
+  }
+  found.forEach((f, i) => {
+    const b = Math.min(f.pos + f.len, found[i + 1]?.pos ?? s.length), rects = textRects(items, at, f.pos, b, vp);
+    out.spans.push({ x: f.p.id, a: f.pos, b });
+    if (rects.length) out.paras[f.p.id] = { noise: !!f.p.noise, rects };
+  });
+  return out;
+}
+function itemBox(it, vp) {  // [x0, y0, x1, y1] of a text item in page units (top-left origin)
+  const [x, y] = vp.convertToViewportPoint(it.transform[4], it.transform[5]);
+  const h = it.height || Math.hypot(it.transform[2], it.transform[3]) || 10;
+  return [x, y - h, x + it.width, y];
+}
+function textRects(items, at, a, b, vp) {
+  const groups = [];
+  let g = null, last = -1;
+  for (let c = a; c < b && c < at.length; c++) {
+    if (at[c] === last) continue;
+    const r = itemBox(items[last = at[c]], vp), h = r[3] - r[1];
+    // same block: overlaps the block horizontally and does not jump up (a jump means the next column)
+    if (g && r[0] <= g[2] + h && r[2] >= g[0] - h && r[1] >= g[1] - h) {
+      g[0] = Math.min(g[0], r[0]); g[1] = Math.min(g[1], r[1]); g[2] = Math.max(g[2], r[2]); g[3] = Math.max(g[3], r[3]);
+    } else groups.push(g = r);
+  }
+  return groups.map(r => [r[0] / vp.width, r[1] / vp.height, r[2] / vp.width, r[3] / vp.height]);
+}
+async function paraAnchor(pid, x) {  // { page, x, y } of where paragraph x starts (y null when not found)
+  const p = PAPER[pid]?.pmap[x];
+  if (!p || !pdfv.pageObjs[p.page - 1]) return null;
+  const r = (await pageBoxes(p.page)).paras[x]?.rects[0];
+  return { page: p.page, x: r ? r[0] : 0, y: r ? r[1] : null };
+}
+const pct = v => (v * 100).toFixed(3) + '%';
+const rectStyle = r => `left:${pct(r[0])};top:${pct(r[1])};width:${pct(r[2] - r[0])};height:${pct(r[3] - r[1])}`;
+// The paragraph outlines over a page: hover outline, "+ note" button, label shading, and a tooltip with the
+// paragraph's section, function and labels.
+async function paraLayer(wrap) {
+  if (!pdfv.pid || wrap.dataset.layer) return;
+  wrap.dataset.layer = '1';
+  const boxes = await pageBoxes(+wrap.dataset.n), pp = PAPER[pdfv.pid];
+  if (!wrap.isConnected) return;
+  const layer = document.createElement('div');
+  layer.className = 'players';
+  layer.innerHTML = Object.entries(boxes.paras).filter(([, b]) => !b.noise).map(([x, b]) => {
+    const p = pp.pmap[x];
+    const tip = [`${x} · ${[p.sno, p.section].filter(Boolean).join(' ')}${p.fn ? ' · ' + (FN[p.fn]?.name || p.fn) : ''}`,
+      ...p.labels.slice().sort((a, c) => c.v - a.v).map(l => `${'●'.repeat(l.v)}${'○'.repeat(3 - l.v)} ${labelName(l.l)}`)].join('\n');
+    return b.rects.map((r, i) => `<div class="ppara" data-para="${esc(x)}" title="${esc(tip)}" style="${rectStyle(r)}">${
+      i === 0 && CAN_SAVE ? `<button class="pplus" data-act="pdfnote" data-x="${esc(x)}">+ note</button>` : ''}</div>`).join('');
+  }).join('');
+  wrap.appendChild(layer);
+  shadeLabels(layer);
+}
+
+// ----- search -----
+// All hits of q in the PDF text (ignoring case, accents, spaces, punctuation and line-break hyphens): { page, rects, x }
+// with x the paragraph the hit is in (for the counts in the contents). The current hit is pdfv.hi.
+async function readerSearch(q) {
+  const run = ++pdfv.searchRun, needle = normText(q);
+  pdfv.sq = q;
+  const hits = [];
+  if (needle.length >= 2) {
+    const n = pdfv.pageObjs.length;
+    const texts = await Promise.all(Array.from({ length: n }, (_, i) => pageText(i + 1)));
+    const boxes = pdfv.pid ? await Promise.all(Array.from({ length: n }, (_, i) => pageBoxes(i + 1))) : [];
+    if (run !== pdfv.searchRun) return;
+    texts.forEach((t, i) => {
+      for (let pos = t.s.indexOf(needle); pos >= 0; pos = t.s.indexOf(needle, pos + needle.length)) {
+        hits.push({ page: i + 1, rects: hitRects(t, pos, pos + needle.length), x: boxes[i]?.spans.find(sp => pos >= sp.a && pos < sp.b)?.x });
+      }
+    });
+  }
+  if (run !== pdfv.searchRun || !readerOn()) return;
+  pdfv.hits = hits;
+  pdfv.hi = hits.length ? Math.max(0, hits.findIndex(h => h.page >= pdfv.page)) : -1;
+  drawSearch();
+  if (pdfv.hi >= 0) scrollToHit();
+  if (pdfv.tab === 'toc') renderReaderSide();
+}
+function hitRects(t, a, b) {  // one rect per text item the hit touches; within an item, estimated from character counts
+  const parts = [];
+  for (let c = a; c < b; c++) {
+    const last = parts.at(-1);
+    if (last && last.k === t.at[c]) last.i1 = t.ci[c]; else parts.push({ k: t.at[c], i0: t.ci[c], i1: t.ci[c] });
+  }
+  return parts.map(({ k, i0, i1 }) => {
+    const it = t.items[k], r = itemBox(it, t.vp), len = (it.str || '').length || 1, w = r[2] - r[0];
+    return [(r[0] + w * i0 / len) / t.vp.width, r[1] / t.vp.height, (r[0] + w * (i1 + 1) / len) / t.vp.width, r[3] / t.vp.height];
+  });
+}
+function drawSearch() {
+  if (!readerOn()) return;
+  document.querySelectorAll('#pdfv .phl').forEach(e => e.remove());
+  const byPage = {};
+  pdfv.hits.forEach((h, i) => (byPage[h.page] ||= []).push(i));
+  for (const [n, idx] of Object.entries(byPage)) {
+    const layer = document.createElement('div');
+    layer.className = 'phl';
+    layer.innerHTML = idx.map(i => pdfv.hits[i].rects.map(r => `<div class="phit ${i === pdfv.hi ? 'cur' : ''}" style="${rectStyle(r)}"></div>`).join('')).join('');
+    pdfv.wraps[n - 1].appendChild(layer);
+  }
+  const c = document.querySelector('#pdfv .phits');
+  if (c) c.textContent = !normText(pdfv.sq) ? '' : pdfv.hits.length ? `${pdfv.hi + 1} / ${pdfv.hits.length}` : 'no hits';
+}
+function scrollToHit() {
+  const h = pdfv.hits[pdfv.hi], w = h && pdfv.wraps[h.page - 1], body = readerBody();
+  if (w) body.scrollTo({ top: w.offsetTop + h.rects[0][1] * w.offsetHeight - body.clientHeight / 3 });
+}
+function readerHit(d) {
+  if (!pdfv.hits.length) return;
+  pdfv.hi = (pdfv.hi + d + pdfv.hits.length) % pdfv.hits.length;
+  drawSearch(); scrollToHit();
+}
+
+async function placeReaderNotes(notes) {
+  const col = document.querySelector('#pdfv .pnotes'), pid = pdfv.pid, run = ++pdfv.placeRun;
+  const oldTop = Object.fromEntries([...col.children].map(c => [c.dataset.t, c.style.top]));  // no jumps while re-placing
+  col.innerHTML = notes.map(q => {
+    if (q.t === 'addpaper') return `<div class="pnote padd" data-t="addpaper"><button class="btn" data-act="pdfnote" data-x="paper">+ Paper note</button></div>`;
+    const kind = q.t[0] === 'p' ? 'paragraph' : 'finding';
+    const go = q.t === 'paper' || !q.note ? '' : `<a data-act="pdfgoto" data-p="${esc(pid)}" data-x="${esc(q.t)}" title="Close the reader and show this ${kind} in the app">show</a>`;
+    return `<div class="pnote" data-t="${esc(q.t)}" ${q.x ? `data-para="${esc(q.x)}"` : ''} style="top:${oldTop[q.t] || '0px'}">${notePanel('reader', pid, q.t, true, false, go)}</div>`;
+  }).join('');
+  pdfv.hot = null;
+  const anchors = await Promise.all(notes.map(q => q.x ? paraAnchor(pid, q.x).catch(() => null) : { page: 1, y: 0 }));
+  if (run !== pdfv.placeRun || !col.isConnected) return;
+  const cards = [...col.children], base = col.offsetTop;
+  const ys = anchors.map(a => {
+    const w = a && pdfv.wraps[a.page - 1];
+    return w ? w.offsetTop - base + (a.y || 0) * w.offsetHeight : 0;
+  });
+  const first = t => t === 'addpaper' || t === 'paper';
+  document.querySelectorAll('#pdfv .pmark').forEach(m => m.remove());
+  // Top to bottom; a note that would overlap the one above moves down just below it.
+  let bottom = -Infinity;
+  for (const k of ys.map((_, k) => k).sort((a, b) => ys[a] - ys[b] || first(notes[b].t) - first(notes[a].t))) {
+    const top = Math.max(ys[k], bottom + 8);
+    cards[k].style.top = top + 'px';
+    bottom = top + cards[k].offsetHeight;
+    const a = anchors[k];
+    if (notes[k].x && notes[k].note && a?.y != null) {  // a marker just left of where the paragraph starts
+      const w = pdfv.wraps[a.page - 1], m = document.createElement('div');
+      m.className = 'pmark'; m.dataset.para = notes[k].x; m.title = `My note on ${notes[k].t}`;
+      m.style.top = a.y * w.offsetHeight + 'px'; m.style.left = a.x * w.offsetWidth - 9 + 'px';
+      w.appendChild(m);
+    }
+  }
+  col.style.height = Math.max(bottom, 0) + 'px';
+  if (pdfv.focus) { focusEditor(pdfv.focus); pdfv.focus = null; }
+}
+
+// ---------- events ----------
+document.addEventListener('click', e => {
+  if (e.target.id === 'modal') { modal = null; renderModal(); return; }
+  const t = e.target.closest('[data-act]');
+  if (!t) return;
+  const d = t.dataset;
+  switch (d.act) {
+    case 'view': set({ view: d.v, open: '' }); window.scrollTo(0, 0); break;
+    case 'set': set({ [d.k]: /^\d+$/.test(d.v) ? +d.v : d.v }); break;
+    case 'toggle': {
+      const on = S.sel.includes(d.l);
+      if (e.ctrlKey || e.metaKey || e.shiftKey) set({ sel: on ? S.sel.filter(x => x !== d.l) : [...S.sel, d.l] });
+      else set({ sel: on && S.sel.length === 1 ? [] : [d.l] });
+      break;
+    }
+    case 'topic': set({ view: 'topics', sel: d.l ? [d.l] : [] }); window.scrollTo(0, 0); break;
+    case 'only': modal = null; set({ sel: [d.l], view: S.view === 'findings' ? 'findings' : 'paragraphs' }); break;
+    case 'gotolabel': set({ view: 'paragraphs', sel: [d.l], paper: '' }); break;
+    case 'cell': set({ view: 'paragraphs', sel: [d.l], paper: d.p }); break;
+    case 'paper': modal = null; set({ view: 'paragraphs', paper: d.p, sel: [], q: '' }); window.scrollTo(0, 0); break;
+    case 'paperfind': set({ view: 'findings', paper: d.p, sel: [], q: '' }); break;
+    case 'paperrefs': set({ view: 'references', paper: d.p, q: '', refIn: 'all', refMin: 1, refDir: 'all', rscreen: '' }); window.scrollTo(0, 0); break;
+    case 'gapsonly': set({ refIn: 'missing', rscreen: 'new', refDir: 'all', refMin: 2, rsort: 'gap' }); break;
+    case 'gsel': showInfo(d.p); gApi?.highlight(d.p, true); break;
+    case 'gfocus': if (d.p) gSel = d.p; set({ view: 'graph', gfocus: d.p }); window.scrollTo(0, 0); break;
+    case 'graph': gSel = d.p; set({ view: 'graph', gfocus: '' }); window.scrollTo(0, 0); break;
+    case 'popen': set({ open: S.open === d.p ? '' : d.p }, true); break;
+    case 'yearbar': set({ view: 'papers', open: '', pf: { ...S.pf, y0: d.y, y1: d.y } }); window.scrollTo(0, 0); break;
+    case 'popen2': set({ view: 'papers', open: d.p }); break;
+    case 'psort': set(S.psort === d.c ? { pdir: -S.pdir } : { psort: d.c, pdir: ['paper', 'journal', 'relevance', 'methods', 'geo'].includes(d.c) || d.c.startsWith('q:') ? 1 : -1 }, true); break;
+    case 'clear': set({ sel: [], sty: [], q: '', paper: '', pf: structuredClone(DEFAULT.pf), fkind: '', fev: '', noted: false }); break;
+    case 'sty': set({ sty: S.sty.includes(d.f) ? S.sty.filter(x => x !== d.f) : [...S.sty, d.f] }); break;
+    case 'styonly': modal = null; set({ view: 'paragraphs', sty: [d.f] }); break;
+    case 'styclear': set({ sty: [] }); break;
+    case 'clearpf': set({ pf: structuredClone(DEFAULT.pf) }); break;
+    case 'more': limit += 100; render(); break;
+    case 'ctx': expanded.has(d.k) ? expanded.delete(d.k) : expanded.add(d.k); render(); break;
+    case 'bib': bibOpen.has(d.k) ? bibOpen.delete(d.k) : bibOpen.add(d.k); render(); break;
+    case 'bibcopy':
+      navigator.clipboard?.writeText(PAPER[d.p].bibtex).then(() => { t.textContent = 'Copied'; setTimeout(() => t.textContent = 'Copy BibTeX', 1200); });
+      break;
+    case 'bib-papers': downloadFile('references.bib', sortedPapers().map(p => p.bibtex).join('\n\n') + '\n', 'application/x-bibtex;charset=utf-8'); break;
+    case 'ris-papers': downloadFile('references.ris', sortedPapers().map(p => p.ris).join('\n\n') + '\n', 'application/x-research-info-systems;charset=utf-8'); break;
+    case 'copy':
+      navigator.clipboard?.writeText(d.k).then(() => { t.textContent = 'Copied'; setTimeout(() => t.textContent = 'Copy ref', 1200); });
+      break;
+    case 'del': modal = { del: d.k }; renderModal(); break;
+    case 'delyes': t.disabled = true; t.textContent = 'Deleting…'; editParagraph('delete', d.k); break;
+    case 'restore': editParagraph('restore', d.k); break;
+    case 'similar': modal = null; set({ view: 'paragraphs', like: d.k }); window.scrollTo(0, 0); break;
+    case 'openref': modal = { pid: d.p, x: d.x }; renderModal(); break;
+    case 'opennote': modal = { note: { pid: d.p, t: d.t } }; renderModal(); break;
+    case 'closemodal': modal = null; renderModal(); break;
+    case 'pdf':  // from file:// the browser's own viewer handles the link
+      if (location.protocol.startsWith('http')) { e.preventDefault(); modal = null; renderModal(); openPdf(t.getAttribute('href').split('#')[0], +d.page, d.title, d.p); }
+      break;
+    case 'pdfnav': readerGoto(pdfv.page + +d.d); break;
+    case 'pdfzoom': pdfv.zoom = Math.min(3, Math.max(0.5, pdfv.zoom * (+d.d > 0 ? 1.25 : 0.8))); readerRebuild(); break;
+    case 'pdfnotes': pdfv.notesOn = !pdfv.notesOn; readerRebuild(); break;
+    case 'pdfnote': readerNote(d.x); break;
+    case 'pdfside': pdfv.side = !pdfv.side; saveReaderPrefs(); readerRebuild(); break;
+    case 'pdftab': pdfv.tab = d.t; saveReaderPrefs(); renderReaderSide(); break;
+    case 'pdftoc': readerScrollToPara(readerToc()[+d.i].x); break;
+    case 'pdfbm': readerGotoDest(pdfv.bookmarks[+d.i].dest); break;
+    case 'pdflab': {
+      const on = pdfv.sel.includes(d.l);
+      if (e.ctrlKey || e.metaKey || e.shiftKey) pdfv.sel = on ? pdfv.sel.filter(x => x !== d.l) : [...pdfv.sel, d.l];
+      else pdfv.sel = on && pdfv.sel.length === 1 ? [] : [d.l];
+      readerLabelsChanged();
+      break;
+    }
+    case 'pdfset': pdfv[d.k] = d.k === 'min' ? +d.v : d.k === 'sel' ? [] : d.v; readerLabelsChanged(); break;
+    case 'pdfmatch': readerMatchGo(pdfv.mi < 0 ? (+d.d > 0 ? 0 : -1) : pdfv.mi + +d.d); break;
+    case 'pdfmatchi': readerMatchGo(+d.i); break;
+    case 'pdfhit': readerHit(+d.d); break;
+    case 'pdfgoto':
+      if (!closePdf()) break;
+      if (d.x[0] === 'f') { modal = { pid: d.p, x: d.x }; renderModal(); } else gotoPara(d.p, d.x);
+      break;
+    case 'pdfclose': closePdf(); break;
+    case 'gotopara': gotoPara(d.p, d.x); break;
+    case 'note': {
+      const id = d.id, show = !isShown(id, d.auto === '1'), { pid, t } = parsePanel(id);
+      if (!show && drafts.has(id)) {
+        if (isDirty(id) && !confirm('Discard the changes to this note?')) break;
+        drafts.delete(id);
+      }
+      panelOpen.set(id, show);
+      if (show && !noteOf(pid, t)) drafts.set(id, '');
+      render();
+      if (drafts.has(id)) focusEditor(id);
+      break;
+    }
+    case 'noteedit': { const { pid, t } = parsePanel(d.id); drafts.set(d.id, noteOf(pid, t)?.text || ''); render(); focusEditor(d.id); break; }
+    case 'notesave': requestSave(d.id); break;
+    case 'notecancel': cancelNote(d.id); break;
+    case 'notedel': if (confirm('Delete this note? This cannot be undone.')) saveNote(d.id, ''); break;
+    case 'notesall': panelOpen.clear(); set({ notes: !S.notes, like: S.like }, true); break;
+    case 'md-notes': downloadFile('my-notes.md', notesMarkdown(filteredNotes(false)), 'text/markdown;charset=utf-8'); break;
+    case 'csv-notes':
+      downloadCSV('my-notes.csv', ['paper', 'short', 'title', 'doi', 'ref', 'on', 'page', 'section', 'source_text', 'note', 'updated'],
+        filteredNotes(false).map(e => [e.pp.id, e.pp.short, e.pp.title, e.pp.doi, e.t === 'paper' ? e.pp.id : e.pp.id + ':' + e.t,
+          e.t === 'paper' ? 'paper' : e.t[0] === 'p' ? 'paragraph' : 'finding', e.item?.page, e.item?.section,
+          e.t === 'paper' ? '' : e.t[0] === 'p' ? e.item?.text : e.item?.statement, e.note.text, e.note.updated]));
+      break;
+    case 'scrollans': document.getElementById('ans-' + d.a)?.scrollIntoView({ behavior: 'smooth' }); break;
+    case 'csv-cands':
+      downloadCSV('candidates.csv', ['rank', 'id', 'title', 'authors', 'year', 'venue', 'doi', 'cited_by', 'citations_per_year', 'in_field_citations', 'fwci', 'relevance', 'reason', 'status'],
+        (D.candidates.papers || []).map(c => [c.rank, c.id, c.title, c.authors, c.year, c.venue, c.doi, c.cited_by, c.citations_per_year, c.local_citations, c.fwci, c.relevance, c.reason, c.status]));
+      break;
+    case 'csv-findings':
+      downloadCSV('findings.csv', ['paper', 'year', 'title', 'doi', 'finding', 'kind', 'evidence', 'statement', 'value', 'context', 'labels', 'paragraphs'],
+        filteredFindings(false).map(f => [f.paper.short, f.paper.year, f.paper.title, f.paper.doi, f.id, f.kind, f.evidence, f.statement, f.value, f.context, f.labels, f.paragraphs]));
+      break;
+    case 'csv-papers':
+      downloadCSV('papers.csv', ['id', 'short', 'title', 'authors', 'year', 'journal', 'doi', 'cited_by', 'cites_per_year', 'fwci', 'aip', 'aip_year', 'journal_2y_citedness', 'journal_h', 'summary', ...FIELDS.map(f => f.id), 'findings',
+          ...QCOLS.flatMap(c => [c.name, c.name + ' (status)', c.name + ' (note)', c.name + ' (source)'])],
+        sortedPapers().map(p => [p.id, p.short, p.title, p.authors, p.year, p.journal, p.doi, p.metrics?.cited_by, p.metrics?.cites_per_year, p.metrics?.fwci, p.aip?.aip, p.aip?.year, p.metrics?.journal_citedness, p.metrics?.journal_h, p.summary,
+          ...FIELDS.map(f => p.profile?.[f.id]), p.findings.length,
+          ...QCOLS.flatMap(c => { const a = c.answers[p.id]; return a ? [a.value, a.status + (a.outdated ? ' (outdated)' : ''), a.note, a.paragraphs.map(x => p.id + ':' + x)] : ['', 'not asked', '', '']; })]));
+      break;
+    case 'csv-refs':
+      downloadCSV('references.csv', ['title', 'authors', 'year', 'venue', 'doi', 'openalex', 'cited_by', 'journal_2y_citedness', 'journal_h', 'cited_in_collection', 'cited_in',
+          'cites_collection', 'cites', 'links', 'in_collection', 'screening', 'screening_score'],
+        filteredRefs().map(r => [r.title, r.authors, r.year, r.venue, r.doi, r.openalex, r.cited_by, r.src.mean_citedness_2yr, r.src.h_index, r.citedIn.length, r.citedIn.map(p => PAPER[p].short),
+          r.citesIn.length, r.citesIn.map(p => PAPER[p].short), r.links, r.in_collection ? 'yes' : 'no', r.screen, r.screen_score]));
+      break;
+  }
+});
+document.addEventListener('keydown', e => {
+  const ne = e.target.dataset?.noteEdit;
+  if (ne) {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); requestSave(ne); }
+    else if (e.key === 'Escape') { e.preventDefault(); cancelNote(ne); }
+    return;
+  }
+  if (document.getElementById('pdfv').className === 'on') {
+    if ('psearch' in (e.target.dataset || {})) {  // the reader's search box
+      if (e.key === 'Enter') {
+        e.preventDefault(); clearTimeout(searchTimer);
+        if (e.target.value !== pdfv.sq) readerSearch(e.target.value); else readerHit(e.shiftKey ? -1 : 1);
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        if (e.target.value) { e.target.value = ''; readerSearch(''); } else readerBody()?.focus();
+      }
+      return;
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f' && readerOn()) {
+      e.preventDefault(); const q = document.querySelector('#pdfv [data-psearch]'); q.focus(); q.select();
+    } else if (e.key === 'Escape') closePdf();
+    else if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && readerOn() && !['SELECT', 'INPUT', 'TEXTAREA'].includes(e.target.tagName)) readerGoto(pdfv.page + (e.key === 'ArrowRight' ? 1 : -1));
+    return;
+  }
+  if (e.key === 'Escape' && modal) { modal = null; renderModal(); }
+});
+// Reader: hovering a paragraph on the page, its marker or its note outlines all three.
+document.addEventListener('mouseover', e => {
+  const x = e.target.closest?.('#pdfv [data-para]')?.dataset.para || null;
+  if (x === pdfv.hot) return;
+  pdfv.hot = x;
+  document.querySelectorAll('#pdfv .hov').forEach(el => el.classList.remove('hov'));
+  if (!x) return;
+  document.querySelectorAll(`#pdfv [data-para="${CSS.escape(x)}"]`).forEach(el => el.classList.add('hov'));
+  const plus = document.querySelector(`#pdfv .pplus[data-x="${CSS.escape(x)}"]`);
+  if (plus) plus.textContent = noteOf(pdfv.pid, x) ? 'Edit note' : '+ note';
+});
+let readerResize;
+window.addEventListener('resize', () => {
+  clearTimeout(readerResize);
+  readerResize = setTimeout(() => { if (readerOn()) readerRebuild(); }, 250);
+});
+document.addEventListener('toggle', e => { if (e.target.matches?.('details.pf')) pfOpen = e.target.open; }, true);
+let qTimer;
+let searchTimer;
+document.addEventListener('input', e => {
+  if ('psearch' in (e.target.dataset || {})) { clearTimeout(searchTimer); searchTimer = setTimeout(() => readerSearch(e.target.value), 300); return; }
+  if (e.target.dataset?.noteEdit) { drafts.set(e.target.dataset.noteEdit, e.target.value); return; }
+  if (e.target.id !== 'q') return;
+  clearTimeout(qTimer);
+  qTimer = setTimeout(() => {
+    const pos = e.target.selectionStart;
+    set({ q: e.target.value });
+    const q = document.getElementById('q'); q.focus(); q.setSelectionRange(pos, pos);
+  }, 200);
+});
+document.addEventListener('change', e => {
+  if ('pdfsel' in e.target.dataset) { const x = e.target.value; e.target.value = ''; if (x) readerNote(x); return; }
+  const b = e.target.dataset.bind;
+  if (!b) return;
+  const v = e.target.type === 'checkbox' ? e.target.checked : (e.target.dataset.num ? +e.target.value : e.target.value);
+  setPath(b, v);
+});
+
+render();
+})();
+</script>
+</body>
+</html>

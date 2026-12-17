@@ -1,0 +1,89 @@
+levels:
+  1:
+    name: Mentioned
+    description: >
+      The concept is named or clearly implied only in passing: as an example, a list item,
+      background context, a citation of related work, or a future-work remark. Removing the
+      mention would not change the paragraph's point.
+  2:
+    name: Discussed
+    description: >
+      The concept is substantively addressed: at least one sentence makes a claim, gives an
+      explanation, reports a finding, or builds an argument about it. But it shares the
+      paragraph with other topics or supports a larger point.
+  3:
+    name: Central
+    description: >
+      The paragraph is mainly about this concept. It is the main subject (for example, a
+      paragraph describing a model of it, or one reporting results about it).
+
+# Paragraph function: ONE per paragraph, independent of the labels. It says what kind of content
+# the paragraph is (own result vs. cited literature vs. definition ...), so searches can ask for
+# e.g. "results about <label>" or "definitions of <concept>".
+functions:
+  - id: summary
+    name: Summary
+    description: Abstract, keywords, or an overview or recap of the paper itself. This includes aim and objective statements ("we explore..."), roadmaps of the paper or a section, and conclusion paragraphs that restate the contribution.
+  - id: background
+    name: Background
+    description: Motivation and problem context. States why the topic matters or what the general situation is, without mainly summarising specific studies.
+  - id: definition
+    name: Definition
+    description: Defines, characterises, or classifies a concept (a term, a typology, levels of something).
+  - id: literature
+    name: Literature
+    description: Summarises or compares OTHER authors' work (related work, state of the art). Use this even when the paragraph is dense with findings, if the findings are not this paper's own. In a review paper, paragraphs that describe what individual cited studies did are literature.
+  - id: case
+    name: Case / setting
+    description: Describes the empirical setting, current practice, the case company, or a process as it is, before the paper's own intervention. Only for real settings; the inputs of a hypothetical or illustrative example are method.
+  - id: method
+    name: Method
+    description: This paper's own approach, such as its research design, model, algorithm, system or data collection, including the redesigned process it proposes and the classification of its own problem. Describing what a system or interface looks like and does is method; evidence of what it achieves is result.
+  - id: result
+    name: Result
+    description: This paper's own outcomes, such as numerical results, observations and evaluation outcomes. This includes conceptual outcomes the paper develops itself (a framework, typology, or analysis of benefits). In a review paper, the review's own synthesis across studies is result (publication counts, bibliometric and keyword analyses, classifications of the reviewed studies, "most studies use X" statements); the research gaps it derives are future.
+  - id: discussion
+    name: Discussion
+    description: Interpretation of the paper's own results, including implications for practice or theory, conditions, and comparison with the literature.
+  - id: limitation
+    name: Limitation
+    description: Limitations, assumptions, or threats to validity of this paper's own work.
+  - id: future
+    name: Future research
+    description: Future research directions or open questions the authors identify.
+
+# Section type: what kind of section of the paper a paragraph sits in (from the paper's outline,
+# `sections` in the labels file). It says where the paragraph is, not what it does (that is the function),
+# so a search can ask e.g. "literature paragraphs inside the results section". Subsections take the type
+# of their own content, which is usually the type of their top-level section.
+section_types:
+  - id: abstract
+    name: Abstract
+    description: Abstract, highlights and keywords before the main text.
+  - id: introduction
+    name: Introduction
+    description: Introduction, motivation, research aim and paper outline.
+  - id: literature
+    name: Literature review
+    description: Literature review, related work, previous studies, theoretical background or state of the art. In a review paper, the sections that go through the reviewed studies topic by topic are literature too; the review's own analysis of them (publication counts, bibliometric or cluster analysis, a classification or framework the authors derive) is results.
+  - id: method
+    name: Method
+    description: Research design, methodology, data collection, problem definition, model or algorithm formulation, the proposed system or framework.
+  - id: case
+    name: Case
+    description: Description of the case, company, project or setting studied, when it has its own section.
+  - id: results
+    name: Results
+    description: Results, findings, analysis, numerical or computational experiments, application, validation and evaluation.
+  - id: discussion
+    name: Discussion
+    description: Discussion, implications, limitations and future research when they have their own section.
+  - id: conclusion
+    name: Conclusion
+    description: Conclusions and concluding remarks (also "Conclusions and future work").
+  - id: appendix
+    name: Appendix
+    description: Appendices and supplementary material.
+  - id: other
+    name: Other
+    description: Anything that fits none of the above.

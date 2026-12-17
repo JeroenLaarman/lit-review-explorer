@@ -1,0 +1,60 @@
+{
+  "manifest_version": "0.2",
+  "name": "lit-review-explorer",
+  "display_name": "Lit Review Explorer",
+  "version": "0.4.1",
+  "description": "Query your labeled {topic} literature collection: paragraphs by label and function, findings, paper profiles, topic summaries and references.",
+  "long_description": "Exposes the paragraph-level labeled literature collection built with the Lit Review Explorer project. Claude can search paragraphs by taxonomy label, importance level (1 mentioned, 2 discussed, 3 central) and paragraph function (result, method, definition, literature, limitation, ...), list extracted findings with their values and context, read paper profiles with citation metrics, open a single paragraph with its neighbours, read topic summaries, list cited works that are not in the collection yet, follow a paper's citation lineage within the collection, list the works around the collection most tied to it (gaps), and read the user's own notes on papers, paragraphs and findings. All answers carry citable references like [paper_id:p012]. The server reads app/data.js from the project folder, so it always reflects the latest build.",
+  "author": {
+    "name": "Lit Review Explorer"
+  },
+  "server": {
+    "type": "python",
+    "entry_point": "server/main.py",
+    "mcp_config": {
+      "command": "python",
+      "args": ["${__dirname}/server/main.py"],
+      "env": {
+        "LIT_REVIEW_PROJECT_DIR": "${user_config.project_dir}",
+        "PYTHONUNBUFFERED": "1",
+        "PYTHONIOENCODING": "utf-8"
+      },
+      "platform_overrides": {
+        "darwin": {"command": "python3"},
+        "linux": {"command": "python3"}
+      }
+    }
+  },
+  "tools": [
+    {"name": "collection_overview", "description": "Papers, label usage and collection statistics"},
+    {"name": "get_taxonomy", "description": "Label, level and paragraph-function definitions"},
+    {"name": "search_paragraphs", "description": "Search paragraphs by label, importance level, function, section type and text"},
+    {"name": "list_findings", "description": "Extracted findings: results, claims, recommendations, gaps"},
+    {"name": "list_papers", "description": "Paper profiles with methods, setting and citation metrics"},
+    {"name": "get_paragraph", "description": "One paragraph or finding with context"},
+    {"name": "get_topic_summary", "description": "State-of-knowledge summary per label"},
+    {"name": "list_references", "description": "Cited works, including ones missing from the collection"},
+    {"name": "get_lineage", "description": "What a paper builds on and what builds on it, within the collection"},
+    {"name": "list_gaps", "description": "Works outside the collection most linked to it (backward and forward)"},
+    {"name": "list_notes", "description": "The user's own notes on papers, paragraphs and findings"}
+  ],
+  "tools_generated": false,
+  "keywords": ["literature review", "research", "{topic}", "bibliography"],
+  "license": "MIT",
+  "user_config": {
+    "project_dir": {
+      "type": "directory",
+      "title": "Project folder",
+      "description": "The Lit Review Explorer project folder (the one containing app/data.js, taxonomy.yaml and papers/).",
+      "required": true,
+      "multiple": false
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=0.10.0",
+    "platforms": ["win32", "darwin", "linux"],
+    "runtimes": {
+      "python": ">=3.9"
+    }
+  }
+}

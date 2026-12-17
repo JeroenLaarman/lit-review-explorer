@@ -1,0 +1,23 @@
+# This repository holds only the framework. Review projects live in their own folders; these entries
+# keep papers, extracted text, notes and licensed journal data out if one is ever made here.
+/papers/
+/data/
+/dist/
+/app/data.js
+/app/notes.js
+/project.yaml
+/taxonomy.yaml
+/paper_fields.yaml
+/search.yaml
+/project_context.md
+/.framework.json
+/framework-backup/
+*.pdf
+*.xlsx
+*.npz
+*.mcpb
+.env
+.venv/
+__pycache__/
+*.pyc
+.claude/settings.local.json
