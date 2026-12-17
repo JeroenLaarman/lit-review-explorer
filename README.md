@@ -39,7 +39,7 @@ python -m pip install -r requirements.txt
 ```
 On macOS and Linux, use `python3` and a virtual environment in the project folder: `python3 -m venv .venv`, then `.venv/bin/python -m pip install -r requirements.txt`. The app and the agents use `.venv` when it is there.
 
-Then open the project folder in your AI agent and run `/setup-review`. You can stop at any time; running it again continues where you were. To do it without the agent, fill in `project_context.md`, `taxonomy.yaml` (roughly 20-60 labels), `paper_fields.yaml` and `search.yaml` yourself, and check them with `python scripts/check_setup.py`. Put your PDFs in `papers/` and run `/label-paper all`. The first semantic search downloads a model of about 1.1 GB.
+Then open the project folder in your AI agent and run `/setup-review`. You can stop at any time; running it again continues where you were. To do it without the agent, fill in `project_context.md`, `taxonomy.yaml` (roughly 20-60 labels), `paper_fields.yaml` and `search.yaml` yourself, and check them with `python scripts/check_setup.py`. Put your PDFs in `papers/` and run `/label-paper all`. Semantic search is optional and heavy for a laptop, see [Semantic search](#semantic-search-optional).
 
 ## Commands (in your AI agent)
 | Command | What it does |
@@ -73,8 +73,13 @@ Model names change often; for other providers, pick the same kind of model. This
 - **How:** tell your agent, for example "label the papers with Sonnet". Agents that can start helper agents with another model do that; otherwise switch the model of the chat before you start labeling, and back afterwards. If you don't choose, labeling uses the same model as your chat.
 - **Use one model for all labels in a review**, because models judge importance differently. Choose it during the trial, not halfway.
 
-## Semantic search
-`python scripts/embed.py` embeds every paragraph and finding with a local model (Qwen3-Embedding-0.6B, int8, ~1.1 GB, downloaded once into `~/.cache/fastembed`, offline after that). Then `python scripts/query.py semantic "your question"` ranks passages by meaning, with the usual `--labels`/`--function`/`--papers` filters, and `--like paper_id:p012` finds similar passages. It sits beside the labels and does not replace them. /ask and the topic summaries use it automatically. In the app, the **Similar** button under each paragraph lists the most similar paragraphs (up to 25 from other papers and 10 from the same paper, precomputed by `build_db.py`).
+## Semantic search (optional)
+**This step is heavy for a laptop.** It runs an AI model on your own computer. Expect roughly one to five minutes per paper, and have at least 3 GB of memory free. Your agent tells you beforehand how long it takes and asks whether to do it now, later or not at all. It runs at low priority so you can keep working, and you can stop it at any time: the next run continues. Without it, everything works except searching by meaning and the **Similar** button. To change your choice, set `semantic_search: yes` or `no` in `project.yaml`.
+- `python scripts/embed.py --plan` shows how much there is to do and the free memory, without starting.
+- If your laptop gets slow: close other programs, or let it run when you don't need the computer. `--fast` uses more of the processor.
+- It does not start when too little memory is free, and leaves out very long passages (usually tables) that don't fit; it says so.
+
+`python scripts/embed.py` embeds every paragraph (except noise) and finding with a local model (Qwen3-Embedding-0.6B, int8, ~1.1 GB, downloaded once into `~/.cache/fastembed`, offline after that). Then `python scripts/query.py semantic "your question"` ranks passages by meaning, with the usual `--labels`/`--function`/`--papers` filters, and `--like paper_id:p012` finds similar passages. It sits beside the labels and does not replace them. /ask and the topic summaries use it automatically. In the app, the **Similar** button under each paragraph lists the most similar paragraphs (up to 25 from other papers and 10 from the same paper, precomputed by `build_db.py`).
 
 ## Finding papers (core list)
 `search.yaml` defines the OpenAlex queries (grouped into themes), the screening criteria and the ranking. The steps:

@@ -5,6 +5,16 @@ Version of the Lit Review Explorer framework (scripts, app, agents, skills, MCP 
 Bump MAJOR when existing projects need manual steps after upgrading (say which), MINOR for new
 features, PATCH for fixes. Upgrade another project with `python scripts/new_project.py upgrade <folder>`.
 
+## 1.20.0 (2026-12-17)
+- Fixed: `embed.py` could freeze a laptop. Texts were batched by eight whatever their length, so one long table took
+  more than 20 GB of memory. Batches are now sized by text length, memory is given back after each batch, and texts
+  that do not fit in the free memory are left out and reported. Same model, and the same vectors and search results.
+- `embed.py` runs at low priority on part of the processor (`--fast` uses more), saves every minute so an interrupted
+  run continues, shows progress, and does not start when too little memory is free. `--plan` shows the amount of work,
+  the expected time and the free memory first. Noise paragraphs are no longer embedded.
+- Semantic search is now optional: the agent explains what it costs and asks first. `semantic_search: yes|no` in
+  `project.yaml` stores the choice. Existing projects can add this line; without it the agent asks once.
+
 ## 1.19.0 (2026-12-17)
 - Advice on which model to use: a mid-range model for labeling and `/ask-all` to save usage, the strongest one for
   designing labels, summaries and `/ask`, with Claude and ChatGPT examples (README, "Which model to use?").

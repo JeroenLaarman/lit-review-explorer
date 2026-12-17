@@ -105,6 +105,9 @@ aip:
   file: {quoted(aip_file)}
   green: 75
   yellow: 50
+# Searching by meaning and the app's Similar button (scripts/embed.py). Optional: it runs an AI model on this
+# computer, which is heavy for a laptop. yes, no, or empty (your agent asks before the first time).
+semantic_search:
 """
 
 

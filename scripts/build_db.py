@@ -180,12 +180,13 @@ def add_similar(papers: list, report: list):
     import numpy as np
     import embed
 
+    wanted = load_project().get("semantic_search") is not False  # "no" in project.yaml: no reminders
     gidx, owner, vecs, g = [], [], [], 0
     for pi, paper in enumerate(papers):
         idx = embed.load_index(paper["id"])
         st = embed.status(paper["id"]) if idx else "missing"
-        if st != "ok":
-            report.append(f"warning {paper['id']}: embeddings {st}; run python scripts/embed.py {paper['id']}")
+        if st != "ok" and wanted:
+            report.append(f"warning {paper['id']}: embeddings {st} (optional); run python scripts/embed.py {paper['id']}")
         pos = {u: k for k, u in enumerate(idx["ids"])} if idx and idx["model"] == embed.MODEL else {}
         for p in paper["paragraphs"]:
             if not p["noise"] and p["id"] in pos:

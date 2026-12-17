@@ -240,6 +240,9 @@ def cmd_semantic(tax, papers, args):
                     continue
                 rows.append((p, uid, f, None, None))
             vecs.append(v)
+    if not any(embed.load_index(p["id"]) for p in papers):
+        sys.exit("The collection has no embeddings, so semantic search is not available (it is optional, see "
+                 "scripts/embed.py). Search with --labels and --text instead.")
     if stale:
         print(f"WARNING: embeddings missing or out of date for {', '.join(stale)}; run python scripts/embed.py\n")
 

@@ -20,7 +20,7 @@ go only in the separate "Your notes" section (step 3), never in the answer above
    - `papers [--where field=value]` for "which papers..." questions about methods, settings, countries and citation counts
    - `refs --text ...` for questions about the literature the collection cites
    - `lineage <paper_id> [--depth 2]` for "what builds on / what does X build on" questions (citation links within the collection; read the citing paragraphs before saying how one paper uses the other), and `gaps [--min 2]` for "what is missing from the collection"
-   - `semantic "<the question in plain words>" [--labels ...] [--function ...]` to catch paragraphs and findings that use different wording from your `--text` terms or that the labels missed. Run it at least once per question. Scores show topical similarity, not agreement, so read each hit before using it. `semantic --like <paper_id>:<pNNN>` finds passages similar to a good hit.
+   - `semantic "<the question in plain words>" [--labels ...] [--function ...]` to catch paragraphs and findings that use different wording from your `--text` terms or that the labels missed. Run it at least once per question, unless it says that the collection has no embeddings; then use more `--text` terms instead (synonyms, other spellings). Scores show topical similarity, not agreement, so read each hit before using it. `semantic --like <paper_id>:<pNNN>` finds passages similar to a good hit.
 
    Search with `--text` as well as labels, because the labels can miss things. Read the hits. Do not assume from the labels alone.
 

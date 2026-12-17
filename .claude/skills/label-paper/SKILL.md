@@ -29,7 +29,12 @@ Argument: a PDF path, several paths, or `all` (every PDF in `papers/` without a 
 
 5. **OpenAlex**: `python scripts/enrich_openalex.py <id> ...`. This adds citation counts, journal indicators and the reference list. If a paper is not found, check its DOI/title in the labels metadata.
 
-5b. **Embeddings**: `python scripts/embed.py <id> ...` (about 2 minutes per paper; run it in the background if it slows you down). It re-embeds only new or changed paragraphs and findings.
+5b. **Embeddings (optional)**: for semantic search and the app's Similar button. This runs on the user's own computer and is heavy for a laptop, so never start it unannounced.
+   - `semantic_search: no` in `project.yaml`: skip this step.
+   - Run `python scripts/embed.py --plan <id> ...` and tell the user in plain words what it says: how long it takes, how much free memory it needs, and that the computer can be slower meanwhile. The first time it also downloads a model of about 1.1 GB.
+   - Not decided yet (`semantic_search` empty or absent): let them choose **now**, **later** (for example tonight, for all papers at once) or **no**, and say what they miss without it: searching by meaning and the Similar button. Labels, findings, summaries, `/ask` and the rest of the app work without it. Write `yes` or `no` in `project.yaml`; leave it empty for "later".
+   - To run it: `python scripts/embed.py <id> ...`, in the background if your tool can. It runs at low priority, saves every minute and continues where it stopped, so it can be interrupted. `--fast` uses more of the processor, for when the computer is not needed. Run only one at a time.
+   - If it does not start for lack of memory, ask the user to close programs or do it later. Don't use `--ignore-memory` without their OK. Go on with step 6 either way; run step 6 again after the embeddings are done.
 
 6. **Build the app**: `python scripts/build_db.py`. Report any ERROR lines. Warnings are informational.
 
@@ -47,5 +52,5 @@ Do not redo papers from scratch. Spawn `paper-labeler` with an `Only:` line:
 - Changed `paper_fields.yaml`: `Only: profile`
 - Changed `functions` in taxonomy.yaml: `Only: functions`
 - Changed `section_types` in taxonomy.yaml, or papers labeled before section outlines existed: `Only: sections` (first run `python scripts/extract_paragraphs.py --bookmarks` so older extractions have the PDF bookmarks)
-- After any relabel that rewrote findings, or after re-extraction, run `python scripts/embed.py <ids>`; it only re-embeds changed texts.
+- After any relabel that rewrote findings, or after re-extraction, run `python scripts/embed.py <ids>` if the project uses semantic search (step 5b); it only re-embeds changed texts.
 - Removed or renamed labels need no agent. Edit the ids in `data/labels/*.json` directly: drop removed labels, rename ids, and for merged labels keep the highest level.

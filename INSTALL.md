@@ -68,7 +68,7 @@ Tell them briefly:
 - The tool is installed. `open_app.bat` (macOS/Linux: `open_app.command`) opens the app, which is empty until papers are labeled.
 - The text of their papers will be sent to the AI provider they use when papers are labeled. They should check their university's rules on AI tools and its library licences first.
 - The project folder will contain the full text of papers, so it should not be shared publicly.
-- They can say "update the tool" at any time. The first semantic search downloads a model of about 1.1 GB.
+- They can say "update the tool" at any time. Searching by meaning is optional: it downloads a model of about 1.1 GB and is heavy for a laptop, so you will ask before starting it.
 
 Then offer to set up the review now: they explain what it is about, give their own labels or let you draft them, and add their papers. Use what they already told you. If they agree, read `CLAUDE.md` and `AGENTS.md`, then read `.claude/skills/setup-review/SKILL.md` and follow it. Commands such as `/setup-review` may only appear after the folder is closed and opened again, so don't wait for them.
 
