@@ -1,6 +1,6 @@
 # Lit Review Explorer
 
-Label every paragraph of each paper with topics and importance levels, extract findings and a structured profile per paper, pull citation data from OpenAlex, and browse all of it in one app combined with your own notes.
+Label every paragraph of each paper with topics and importance levels, extract findings and a structured profile per paper, pull citation data from OpenAlex, and browse all of it in one app, together with your own notes.
 
 ## Install
 **The easiest way is to let your AI coding agent install it.** The agent downloads the tool, sets it up and helps you start your review.
@@ -10,8 +10,8 @@ You need an AI coding agent that can work with files on your computer. The tool 
 1. Make a new, empty folder for your review.
 2. Optional: put documents in it that help.
    - The Excel sheet with journal scores (AIP) from your university library. The app then shows a score for each paper's journal.
-   - PDFs of a few papers you want to review. You can also add them later and you can always add more later.
-3. Open that folder in your AI agent (like claude code, chatgpt codex or other) and paste this:
+   - PDFs of a few papers you want to review. You can always add more later.
+3. Open that folder in your AI agent (such as Claude Code or Codex) and paste this:
 
    > Install this literature review tool in this folder: https://github.com/JeroenLaarman/lit-review-explorer
    > Read INSTALL.md in that repository and follow it.
