@@ -1,20 +1,20 @@
 # Lit Review Explorer
 
-Label every paragraph of each paper with topics and importance levels, extract findings and a structured profile per paper, pull citation data from OpenAlex, and browse all of it in one app.
+Label every paragraph of each paper with topics and importance levels, extract findings and a structured profile per paper, pull citation data from OpenAlex, and browse all of it in one app combined with your own notes.
 
 ## Install
-**The easiest way is to let your AI coding agent install it.** You don't need to know Git, GitHub or Python: the agent downloads the tool, sets it up and helps you start your review.
+**The easiest way is to let your AI coding agent install it.** The agent downloads the tool, sets it up and helps you start your review.
 
-You need an AI coding agent that can work with files on your computer. The tool is made for [Claude Code](https://claude.com/claude-code), which is also in the Claude desktop app. Others, such as Codex, may work too but are [untested](#other-coding-agents). A chat website cannot install or run it.
+You need an AI coding agent that can work with files on your computer. The tool is made for [Claude Code](https://claude.com/claude-code), which is also in the Claude desktop app. Others, such as Codex, likely work too but are [untested](#other-coding-agents). A chat website cannot install or run it.
 
 1. Make a new, empty folder for your review.
 2. Optional: put documents in it that help.
-   - PDFs of papers you want to review. You can also add them later.
    - The Excel sheet with journal scores (AIP) from your university library. The app then shows a score for each paper's journal.
-3. Open that folder in your AI agent and paste this:
+   - PDFs of a few papers you want to review. You can also add them later and you can always add more later.
+3. Open that folder in your AI agent (like claude code, chatgpt codex or other) and paste this:
 
    > Install this literature review tool in this folder: https://github.com/JeroenLaarman/lit-review-explorer
-   > Read INSTALL.md in that repository and follow it. I have no experience with GitHub or Python, so explain what you do in simple words.
+   > Read INSTALL.md in that repository and follow it.
 
 The agent asks for a name and topic for your review, and asks permission before it installs anything. Then you set up your review together:
 1. You explain what your literature review is about. A few sentences are enough.
@@ -24,7 +24,7 @@ The agent asks for a name and topic for your review, and asks permission before 
 You can say more in the first message, for example:
 
 > Install this literature review tool in this folder: https://github.com/JeroenLaarman/lit-review-explorer
-> Read INSTALL.md in that repository and follow it. My review is about heat stress in cities and what cities do against it. Draft the labels for me. My papers and the AIP sheet from my library are in this folder. Start the setup when the installation is done.
+> Read INSTALL.md in that repository and follow it. My review is about heat stress in cities and what cities do against it. Draft the labels for me so I can confirm or change them afterwards. My papers and the AIP sheet from my library are in this folder. Start the setup when the installation is done.
 
 **Updating:** open the folder in your agent and say "update the tool". Your papers, labels and notes stay as they are.
 
@@ -122,3 +122,8 @@ To get a new version, run `python scripts/new_project.py update` in your project
 - Profile fields: edit `paper_fields.yaml`, then do a partial relabel with `Only: profile`.
 - A single wrong label: use "Copy ref" in the app and tell Claude, e.g. `greif-2020-digital-twins:p012 should be delivery-scheduling 3, not 2`.
 - Bad paragraph splitting: look at `data/extracted/<id>.txt` and ask Claude to tune `scripts/extract_paragraphs.py`.
+
+## License
+Copyright (C) 2026 Jeroen Laarman. The tool is free software under the [GNU Affero General Public License, version 3](LICENSE) (AGPL-3.0-only): you may use, change and share it. If you share a changed version, or let others use one over a network, you must make its source code available under the same license. It comes without any warranty.
+
+The license covers the tool, not your own work: your papers, labels, notes, summaries and answers are not affected by it.

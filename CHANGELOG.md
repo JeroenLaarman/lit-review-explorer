@@ -5,6 +5,9 @@ Version of the Lit Review Explorer framework (scripts, app, agents, skills, MCP 
 Bump MAJOR when existing projects need manual steps after upgrading (say which), MINOR for new
 features, PATCH for fixes. Upgrade another project with `python scripts/new_project.py upgrade <folder>`.
 
+## 1.18.2 (2026-12-17)
+- The tool is now licensed under the GNU AGPL, version 3 (`LICENSE`, and a License section in the README).
+
 ## 1.18.1 (2026-12-17)
 - `/setup-review` follows the order: explain what the review is about, supply your own labels or have them drafted, add
   the papers, try the labels on two or three of them. Own labels are kept as given; the skill only adds ids,

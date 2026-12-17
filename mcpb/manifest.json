@@ -40,7 +40,7 @@
   ],
   "tools_generated": false,
   "keywords": ["literature review", "research", "{topic}", "bibliography"],
-  "license": "MIT",
+  "license": "AGPL-3.0-only",
   "user_config": {
     "project_dir": {
       "type": "directory",

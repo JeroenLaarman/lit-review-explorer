@@ -43,7 +43,7 @@ from project_config import ROOT, framework_version
 FRAMEWORK = [
     "scripts", "templates", "app/index.html", ".claude/agents", ".claude/skills", ".claude/launch.json",
     "mcpb/manifest.json", "mcpb/README.md", "mcpb/server",
-    "open_app.bat", "open_app.command", "requirements.txt", "README.md", "INSTALL.md", "CLAUDE.md", "AGENTS.md", "VERSION", "CHANGELOG.md",
+    "open_app.bat", "open_app.command", "requirements.txt", "LICENSE", "README.md", "INSTALL.md", "CLAUDE.md", "AGENTS.md", "VERSION", "CHANGELOG.md",
 ]
 SKIP = {"__pycache__"}
 RECORD = ".framework.json"
