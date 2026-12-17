@@ -135,7 +135,7 @@ def cmd_harvest(args):
                 time.sleep(0.2)
             print(f"  [{theme['id']}] {q}: {res['meta']['count']} matches, pool now {len(pool)}")
 
-    # Seeds: papers the project proposal cites (by DOI or title), always part of the pool.
+    # Seeds: papers the user already knows are relevant (by DOI or title), always part of the pool.
     seeds = cfg.get("seeds") or {}
     found = []
     for doi in seeds.get("dois", []):
@@ -225,7 +225,7 @@ def write_batches(todo: list, size: int, note=lambda w: ""):
                  "# themes: " + "; ".join(f"{t['id']} = {t['name']}" for t in themes), ""]
         for w in todo[i:i + size]:
             ab = " ".join(w["abstract"].split()[:180]) or "(no abstract available)"
-            tag = " [cited in proposal]" if w.get("seed") else ""
+            tag = " [known relevant paper]" if w.get("seed") else ""
             lines += [f"[{w['openalex']}] {w['title']} ({w['year']}) | {w['venue'] or '?'} ({w['source_type'] or '?'}){tag}{note(w)}", ab, ""]
         (SCREEN / f"{name}.txt").write_text("\n".join(lines), encoding="utf-8")
         print(f"  wrote data/candidates/screening/{name}.txt")
@@ -261,7 +261,7 @@ def cmd_rank(args):
     for k, w in rel.items():
         s = W["local_citations"] * pl[k] + W["citations_per_year"] * pc[k] + W["fwci"] * pf[k]
         s *= 1.0 if verdicts[k]["score"] >= 3 else 0.9
-        s += cfg.get("seed_bonus", 0) if w.get("seed") else 0  # the project proposal itself cites it
+        s += cfg.get("seed_bonus", 0) if w.get("seed") else 0  # named by the user
         scored.append((s, k))
     scored.sort(reverse=True)
     cut = [s for s, _ in scored]

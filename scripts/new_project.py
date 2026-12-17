@@ -16,13 +16,23 @@ Usage:
   python scripts/new_project.py upgrade <folder> --dry-run  # only list what would change
   python scripts/new_project.py upgrade <folder> --overwrite  # also replace files edited in the project (backed up)
   python scripts/new_project.py export <folder>             # the framework only, to share
+  python scripts/new_project.py update                      # in a project: get the newest version and upgrade to it
+  python scripts/new_project.py update --from <file.zip>    # the same, from a downloaded zip of the framework
+
+`create` also accepts a folder that already holds some documents (PDFs, notes, an AIP sheet). An AIP sheet
+(xlsx with an "overview" sheet) is filled in under aip.file in project.yaml.
 """
 import argparse
 import hashlib
 import json
+import os
 import re
 import shutil
+import subprocess
 import sys
+import tempfile
+import urllib.request
+import zipfile
 from datetime import datetime
 from pathlib import Path
 
@@ -33,10 +43,13 @@ from project_config import ROOT, framework_version
 FRAMEWORK = [
     "scripts", "templates", "app/index.html", ".claude/agents", ".claude/skills", ".claude/launch.json",
     "mcpb/manifest.json", "mcpb/README.md", "mcpb/server",
-    "open_app.bat", "open_app.command", "requirements.txt", "README.md", "CLAUDE.md", "VERSION", "CHANGELOG.md",
+    "open_app.bat", "open_app.command", "requirements.txt", "README.md", "INSTALL.md", "CLAUDE.md", "AGENTS.md", "VERSION", "CHANGELOG.md",
 ]
 SKIP = {"__pycache__"}
 RECORD = ".framework.json"
+SOURCE = "https://github.com/JeroenLaarman/lit-review-explorer"  # where `update` gets new versions
+# What may already be in the folder of a new project
+DOCUMENTS = {".pdf", ".xlsx", ".docx", ".doc", ".odt", ".txt", ".md", ".bib", ".ris", ".zip"}
 CONTENT = ["project.yaml", "taxonomy.yaml", "paper_fields.yaml", "search.yaml", "project_context.md", "papers", "data"]
 DATA_DIRS = ["answers", "candidates/screening", "columns", "embeddings", "extracted", "labels", "notes", "openalex",
              "openalex_cache", "summaries"]
@@ -68,14 +81,19 @@ def slug(text: str, words: int = 4) -> str:
 
 # ---- templates for the project content -------------------------------------------------------
 
-def project_yaml(name: str, topic: str) -> str:
+def quoted(text: str) -> str:
+    """As a YAML string, so a colon or quote in a name does no harm (JSON strings are valid YAML)."""
+    return json.dumps(text, ensure_ascii=False)
+
+
+def project_yaml(name: str, topic: str, aip_file: str = "") -> str:
     return f"""# Project settings: the only place the research topic is named in the framework code.
 # The labeling and summary agents, the semantic-search query instruction, the app title and the
 # MCP bundle all read this file. Created by scripts/new_project.py for new projects.
 
-name: {name}
+name: {quoted(name)}
 # Completes "a literature review on ..." and "a research question about ...".
-topic: {topic}
+topic: {quoted(topic)}
 # Name of the Claude Desktop extension (dist/<mcp_name>.mcpb). Unique per project, so several
 # projects can be installed side by side.
 mcp_name: lit-review-{slug(topic)}
@@ -84,7 +102,7 @@ mcp_name: lit-review-{slug(topic)}
 # Badge colours: green at or above `green`, yellow at or above `yellow`, red below, purple ? if unknown.
 # Leave file empty to hide the badges.
 aip:
-  file:
+  file: {quoted(aip_file)}
   green: 75
   yellow: 50
 """
@@ -200,7 +218,7 @@ themes:
   - id: example-theme
     name: Example theme
     queries:
-      - '"{topic}"'
+      - '"{topic.replace("'", "''")}"'
 
 # Papers you already know are relevant. By DOI, or by title when there is no DOI.
 seeds:
@@ -280,28 +298,64 @@ def copy_files(target: Path, rels):
     for rel in rels:
         (target / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ROOT / rel, target / rel)
+        if os.name == "posix" and rel.suffix == ".command":  # unpacking a zip drops the permission to run it
+            (target / rel).chmod(0o755)
+
+
+def is_aip_sheet(path: Path) -> bool:
+    """An xlsx with an "overview" sheet (what scripts/aip.py reads)."""
+    try:
+        with zipfile.ZipFile(path) as z:
+            return bool(re.search(r'<(?:\w+:)?sheet\b[^>]*\bname="overview"', z.read("xl/workbook.xml").decode("utf-8")))
+    except (zipfile.BadZipFile, KeyError, OSError, UnicodeDecodeError):
+        return False
+
+
+def check_new_folder(target: Path, content: list):
+    """Stop unless the folder is new, empty, or holds only documents that nothing here would overwrite."""
+    if not target.exists():
+        return
+    if (target / "project.yaml").exists():
+        sys.exit(f"{target} already has a review project; use `upgrade` (or `update` inside it)")
+    clash = [str(rel) for rel in [*framework_files(), *map(Path, content)] if (target / rel).exists()]
+    if clash:
+        sys.exit(f"{target} already has files this would overwrite: {', '.join(clash[:5])}. Choose another folder.")
+    other = [p.name for p in target.iterdir()
+             if not p.name.startswith((".", "~$")) and p.name != "desktop.ini"
+             and not (p.is_file() and p.suffix.lower() in DOCUMENTS)
+             and not (p.is_dir() and (p == ROOT or p in ROOT.parents or not any(p.iterdir())))]
+    if other:
+        sys.exit(f"{target} has other things in it ({', '.join(sorted(other)[:5])}). Use a new folder, or one with only "
+                 "your own documents (PDFs, notes, an AIP sheet).")
 
 
 def create(target: Path, name: str, topic: str):
-    if target.exists() and any(target.iterdir()):
-        sys.exit(f"{target} exists and is not empty; use `upgrade` for an existing project")
-    copy_files(target, framework_files())
-    write_record(target)
+    sheets = [p.name for p in sorted(target.glob("*.xlsx")) if not p.name.startswith("~$") and is_aip_sheet(p)]
     files = {
-        "project.yaml": project_yaml(name, topic),
+        "project.yaml": project_yaml(name, topic, sheets[0] if len(sheets) == 1 else ""),
         "taxonomy.yaml": taxonomy_yaml(topic),
         "paper_fields.yaml": paper_fields_yaml(topic),
         "search.yaml": search_yaml(topic),
         "project_context.md": project_context_md(name, topic),
     }
+    check_new_folder(target, list(files))
+    copy_files(target, framework_files())
+    write_record(target)
     for rel, text in files.items():
         (target / rel).write_text(text, encoding="utf-8")
     for d in DATA_DIRS:
         (target / "data" / d).mkdir(parents=True, exist_ok=True)
     (target / "papers" / "inbox").mkdir(parents=True, exist_ok=True)
     print(f"created {target} (framework version {framework_version()})")
-    print("Next: open the folder in Claude Code and run /setup-review. It asks about your research and sets up")
-    print("the labels, paper profile and search strategy with you. Then put PDFs in papers/ and run /label-paper all.")
+    if len(sheets) == 1:
+        print(f"AIP sheet: {sheets[0]} (set in project.yaml)")
+    elif sheets:
+        print(f"More than one AIP sheet ({', '.join(sheets)}); set the right one as aip.file in project.yaml")
+    loose = [p.name for p in sorted(target.glob("*.pdf"))]
+    if loose:
+        print(f"PDFs in the project folder: {', '.join(loose)}. Move the ones that are papers to papers/")
+    print("Next: open the folder in Claude Code (or another coding agent) and run /setup-review. You explain your review and")
+    print("give your own labels or have them drafted. Put your PDFs in papers/.")
 
 
 def upgrade(target: Path, dry_run: bool, force: bool, overwrite: bool):
@@ -361,7 +415,51 @@ def export(target: Path):
     print(f"exported framework {framework_version()} ({len(rels)} files) to {target}")
 
 
+def changes_since(changelog: str, old: str) -> str:
+    """The changelog entries newer than version `old`."""
+    parts = re.split(r"(?m)^(?=## \d)", changelog)[1:]
+    return "".join(p for p in parts if version_tuple(p.split()[1]) > version_tuple(old)).strip()
+
+
+def update(zip_path: Path | None, dry_run: bool, overwrite: bool):
+    """Upgrade this project to the newest framework: download it to a temporary folder and run its `upgrade`."""
+    if not (ROOT / "project.yaml").exists():
+        sys.exit("This is the framework itself, not a review project; use git pull here")
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        if zip_path is None:
+            zip_path = tmp / "framework.zip"
+            url = f"{SOURCE}/archive/refs/heads/main.zip"
+            request = urllib.request.Request(url, headers={"User-Agent": "lit-review-explorer"})
+            try:
+                with urllib.request.urlopen(request, timeout=120) as r:
+                    zip_path.write_bytes(r.read())
+            except OSError as e:
+                sys.exit(f"could not download {url}: {e}\nIf the repository is private, get a copy of it another way and "
+                         "run `update --from <file.zip>`, or `upgrade <this folder>` from that copy.")
+        try:
+            with zipfile.ZipFile(zip_path) as z:
+                z.extractall(tmp / "new")
+        except (OSError, zipfile.BadZipFile) as e:
+            sys.exit(f"could not open {zip_path}: {e}")
+        source = next((p.parent for p in sorted((tmp / "new").rglob("VERSION"), key=lambda p: len(p.parts))
+                       if (p.parent / "scripts" / "new_project.py").exists()), None)
+        if source is None:
+            sys.exit(f"{zip_path} does not contain the framework")
+        old, new = framework_version(), read_version(source)
+        if version_tuple(new) <= version_tuple(old):
+            print(f"already up to date (version {old}; the newest is {new})")
+            return
+        print(f"What is new since {old}:\n")
+        print(changes_since((source / "CHANGELOG.md").read_text(encoding="utf-8"), old) + "\n", flush=True)
+        options = ["--dry-run"] * dry_run + ["--overwrite"] * overwrite
+        sys.exit(subprocess.run([sys.executable, str(source / "scripts" / "new_project.py"), "upgrade", str(ROOT),
+                                 *options]).returncode)
+
+
 def main():
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     c = sub.add_parser("create", help="new empty project")
@@ -375,7 +473,13 @@ def main():
     u.add_argument("--overwrite", action="store_true", help="replace files edited in the project, after a backup")
     e = sub.add_parser("export", help="write only the framework, without project content, to share it")
     e.add_argument("folder", type=Path)
+    n = sub.add_parser("update", help="upgrade this project to the newest version of the framework")
+    n.add_argument("--from", dest="zip", type=Path, help="a downloaded zip instead of the online version")
+    n.add_argument("--dry-run", action="store_true")
+    n.add_argument("--overwrite", action="store_true", help="replace files edited in the project, after a backup")
     args = ap.parse_args()
+    if args.cmd == "update":
+        return update(args.zip, args.dry_run, args.overwrite)
     target = args.folder.resolve()
     if target == ROOT:
         sys.exit("target is this project itself")

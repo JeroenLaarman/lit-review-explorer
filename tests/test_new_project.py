@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -129,6 +130,72 @@ class NewProject(unittest.TestCase):
         for message in ("'crop-choice' is used twice", "'Bad Id': use lowercase", "'Bad Id' has no description",
                         "has a comma", "has a wildcard", "unbalanced brackets", "lowercase and/or/not"):
             self.assertIn(message, result.stdout)
+
+    def test_agents_file_lists_every_skill_and_agent(self):
+        text = (self.project / "AGENTS.md").read_text(encoding="utf-8")
+        for skill in (self.project / ".claude/skills").iterdir():
+            self.assertIn(f".claude/skills/{skill.name}/SKILL.md", text)
+        for agent in (self.project / ".claude/agents").glob("*.md"):
+            self.assertIn(f"`{agent.stem}`", text)
+
+    def create(self, folder, name="My review", topic="urban farming"):
+        return run(REPO, "scripts/new_project.py", "create", folder, "--name", name, "--topic", topic)
+
+    def test_create_in_a_folder_with_documents(self):
+        folder = self.tmp / "With documents"
+        folder.mkdir()
+        (folder / "paper.pdf").write_bytes(b"x")
+        for name, sheet in (("scores.xlsx", "overview"), ("budget.xlsx", "Sheet1")):
+            with zipfile.ZipFile(folder / name, "w") as z:
+                z.writestr("xl/workbook.xml", f'<workbook><sheets><sheet name="{sheet}" sheetId="1"/></sheets></workbook>')
+        out = self.ok(self.create(folder, name="Robots: a \"review\"", topic="children's robots"))
+        self.assertIn("AIP sheet: scores.xlsx", out)
+        self.assertIn("paper.pdf", out)
+        self.assertTrue((folder / "paper.pdf").exists())
+        self.assertIn('file: "scores.xlsx"', (folder / "project.yaml").read_text(encoding="utf-8"))
+        self.assertIn("[ok   ] project.yaml: topic: children's robots", self.ok(run(folder, "scripts/check_setup.py")))
+
+    def test_create_refuses_other_folders(self):
+        code = self.tmp / "Code"
+        (code / "src").mkdir(parents=True)
+        (code / "src/main.c").write_text("", encoding="utf-8")
+        clash = self.tmp / "Clash"
+        clash.mkdir()
+        (clash / "README.md").write_text("mine", encoding="utf-8")
+        for folder in (code, clash, self.project):
+            before = sorted(p.relative_to(folder) for p in folder.rglob("*"))
+            self.assertNotEqual(self.create(folder).returncode, 0)
+            self.assertEqual(sorted(p.relative_to(folder) for p in folder.rglob("*")), before)
+        self.assertEqual((clash / "README.md").read_text(encoding="utf-8"), "mine")
+
+    def framework_zip(self, version):
+        """A zip like GitHub's download, with the given version."""
+        path = self.tmp / f"framework-{version}.zip"
+        with zipfile.ZipFile(path, "w") as z:
+            for f in REPO.rglob("*"):
+                rel = f.relative_to(REPO)
+                if not f.is_file() or {".git", "__pycache__"} & set(rel.parts):
+                    continue
+                text = f.read_bytes()
+                if rel.as_posix() == "VERSION":
+                    text = version.encode()
+                if rel.as_posix() == "CHANGELOG.md":
+                    text = text.replace(b"\r\n", b"\n").replace(b"\n## ", f"\n## {version} (2099-01-01)\n- New thing.\n\n## ".encode(), 1)
+                z.writestr(f"lit-review-explorer-main/{rel.as_posix()}", text)
+        return path
+
+    def test_update(self):
+        current = (REPO / "VERSION").read_text(encoding="utf-8").strip()
+        same = run(self.project, "scripts/new_project.py", "update", "--from", self.framework_zip(current))
+        self.assertIn("already up to date", self.ok(same))
+        newer = self.framework_zip("99.0.0")
+        out = self.ok(run(self.project, "scripts/new_project.py", "update", "--from", newer, "--dry-run"))
+        self.assertIn("New thing.", out)
+        self.assertNotIn(f"## {current}", out)
+        self.assertEqual((self.project / "VERSION").read_text(encoding="utf-8").strip(), current)
+        self.ok(run(self.project, "scripts/new_project.py", "update", "--from", newer))
+        self.assertEqual((self.project / "VERSION").read_text(encoding="utf-8").strip(), "99.0.0")
+        self.ok(run(self.project, "scripts/build_db.py"))
 
     def test_export(self):
         target = self.tmp / "framework"

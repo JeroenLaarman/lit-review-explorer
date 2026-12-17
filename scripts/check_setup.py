@@ -94,8 +94,8 @@ def check_context() -> Report:
     words = len(body.split())
     if "Describe the research project this literature review serves" in text:
         r.todo.append("still has the template text")
-    elif words < 60:
-        r.todo.append(f"only {words} words; describe the aim, research questions and scope")
+    elif words < 20:
+        r.todo.append(f"only {words} words; explain in a few sentences what the review is about")
     r.info.append(f"{words} words")
     return r
 

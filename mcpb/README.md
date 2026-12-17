@@ -7,6 +7,8 @@ Lets Claude query your labeled literature collection in any conversation, not ju
 2. Claude Desktop → Settings → Extensions → drag the `.mcpb` file in → Install.
 3. Set **Project folder** to the Lit Review Explorer project (the folder containing `app/data.js`).
 
+**Other apps that support MCP:** skip the bundle and add a stdio server with command `python` (macOS/Linux: `python3`), argument `<project folder>/mcpb/server/main.py` and environment variable `LIT_REVIEW_PROJECT_DIR` set to the project folder. Use full paths. Where to enter this differs per app.
+
 Requires Python 3.9+ on your PATH. The server itself uses only the Python standard library.
 
 ## Tools

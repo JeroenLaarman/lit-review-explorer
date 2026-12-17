@@ -5,6 +5,27 @@ Version of the Lit Review Explorer framework (scripts, app, agents, skills, MCP 
 Bump MAJOR when existing projects need manual steps after upgrading (say which), MINOR for new
 features, PATCH for fixes. Upgrade another project with `python scripts/new_project.py upgrade <folder>`.
 
+## 1.18.1 (2026-12-17)
+- `/setup-review` follows the order: explain what the review is about, supply your own labels or have them drafted, add
+  the papers, try the labels on two or three of them. Own labels are kept as given; the skill only adds ids,
+  categories and descriptions. Papers are no longer needed before the labels.
+- The setup no longer asks for a research document. Papers listed as `seeds` are called "known paper" in the app.
+
+## 1.18.0 (2026-12-17)
+- Install through an AI agent: new `INSTALL.md` with instructions for the agent, and an Install section at the top of
+  the README with a prompt to paste. No Git or GitHub knowledge needed.
+- `new_project.py create` also works in a folder that already holds documents (PDFs, notes, an AIP sheet). It
+  connects an AIP sheet by itself, and still refuses a folder with other things in it or files it would overwrite.
+- New `new_project.py update`: downloads the newest version, shows what changed and upgrades the project.
+  `--from <file.zip>` uses a downloaded zip, `--dry-run` only shows the changes.
+- A virtual environment in `.venv` is used by `open_app.bat`, the app server and the agents when it is there.
+- Fixed: a review name or topic with a colon or quote gave a broken `project.yaml`.
+
+## 1.17.0 (2026-12-17)
+- New `AGENTS.md`: lets coding agents other than Claude Code follow the same instructions (skills, labeling and summary
+  agents), with extra checks on labeling quality. Not tested with other agents yet; Claude Code stays the recommended one.
+- README: section on other coding agents. `mcpb/README.md`: how to connect the MCP server to other apps.
+
 ## 1.16.0 (2026-12-17)
 - New skill `/setup-review`: sets up a new review together with the user. It interviews them about their research,
   drafts `project_context.md`, the labels, the paper profile and (optionally) the search strategy for approval, and

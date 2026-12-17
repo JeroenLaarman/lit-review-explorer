@@ -2,40 +2,62 @@
 
 Label every paragraph of each paper with topics and importance levels, extract findings and a structured profile per paper, pull citation data from OpenAlex, and browse all of it in one app.
 
-## Getting started
-You need [Python](https://www.python.org/downloads/) 3.10 or newer and Claude Code (your own account; labeling uses Claude, so many papers use a lot of it).
+## Install
+**The easiest way is to let your AI coding agent install it.** You don't need to know Git, GitHub or Python: the agent downloads the tool, sets it up and helps you start your review.
 
-Keep the framework and your reviews in separate folders: one copy of the framework, and one project folder per review.
+You need an AI coding agent that can work with files on your computer. The tool is made for [Claude Code](https://claude.com/claude-code), which is also in the Claude desktop app. Others, such as Codex, may work too but are [untested](#other-coding-agents). A chat website cannot install or run it.
 
-1. In the framework folder, create your project:
-   ```
-   python scripts/new_project.py create "../My review" --name "My lit review" --topic "your topic"
-   ```
-2. In the new project folder, install the Python packages:
-   ```
-   python -m pip install -r requirements.txt
-   ```
-   On macOS and Linux, use `python3` for step 1 and a virtual environment for this step. Start Claude Code from a terminal where it is active, because the skills call `python`:
-   ```
-   python3 -m venv .venv
-   source .venv/bin/activate
-   python -m pip install -r requirements.txt
-   ```
-3. Open the new project folder in Claude Code and run `/setup-review`. Claude asks about your research (a proposal or research plan helps), drafts your labels, paper profile and search strategy for you to approve, and tries the labels on two or three papers. You can stop at any time; running it again continues where you were. To do it by hand instead, fill in `project_context.md`, `taxonomy.yaml` (roughly 20-60 labels), `paper_fields.yaml` and `search.yaml`, and check them with `python scripts/check_setup.py`.
-4. Put the rest of your PDFs in `papers/` and run `/label-paper all`.
+1. Make a new, empty folder for your review.
+2. Optional: put documents in it that help.
+   - PDFs of papers you want to review. You can also add them later.
+   - The Excel sheet with journal scores (AIP) from your university library. The app then shows a score for each paper's journal.
+3. Open that folder in your AI agent and paste this:
 
-The first run of the semantic search downloads a model of about 1.1 GB.
+   > Install this literature review tool in this folder: https://github.com/JeroenLaarman/lit-review-explorer
+   > Read INSTALL.md in that repository and follow it. I have no experience with GitHub or Python, so explain what you do in simple words.
 
-**Papers and privacy.** The text of your papers is sent to Claude when they are labeled. Check that your university's rules on AI tools and its library licences allow this. A project folder contains the full text of your papers (`papers/`, `data/`, `app/data.js`), so don't put it in a public repository.
+The agent asks for a name and topic for your review, and asks permission before it installs anything. Then you set up your review together:
+1. You explain what your literature review is about. A few sentences are enough.
+2. You give your own labels (the topics you want to find in the papers), or let the agent draft them for you to approve.
+3. You add your papers. The agent tries the labels on two or three of them first, so you can adjust the labels before it does the rest.
+
+You can say more in the first message, for example:
+
+> Install this literature review tool in this folder: https://github.com/JeroenLaarman/lit-review-explorer
+> Read INSTALL.md in that repository and follow it. My review is about heat stress in cities and what cities do against it. Draft the labels for me. My papers and the AIP sheet from my library are in this folder. Start the setup when the installation is done.
+
+**Updating:** open the folder in your agent and say "update the tool". Your papers, labels and notes stay as they are.
+
+**Papers, privacy and cost.** The text of your papers is sent to Claude (or to the provider of the agent you use) when they are labeled. Check that your university's rules on AI tools and its library licences allow this. Labeling many papers uses a lot of your Claude allowance, so start with a few. The project folder contains the full text of your papers (`papers/`, `data/`, `app/data.js`), so don't put it in a public repository.
+
+### Installing by hand
+You need [Python](https://www.python.org/downloads/) 3.10 or newer. Download this repository (green **Code** button → Download ZIP, or `git clone`), and keep it apart from your reviews.
+```
+python scripts/new_project.py create "../My review" --name "My lit review" --topic "your topic"
+cd "../My review"
+python -m pip install -r requirements.txt
+```
+On macOS and Linux, use `python3` and a virtual environment in the project folder: `python3 -m venv .venv`, then `.venv/bin/python -m pip install -r requirements.txt`. The app and the agents use `.venv` when it is there.
+
+Then open the project folder in Claude Code and run `/setup-review`. You can stop at any time; running it again continues where you were. To do it without the agent, fill in `project_context.md`, `taxonomy.yaml` (roughly 20-60 labels), `paper_fields.yaml` and `search.yaml` yourself, and check them with `python scripts/check_setup.py`. Put your PDFs in `papers/` and run `/label-paper all`. The first semantic search downloads a model of about 1.1 GB.
 
 ## Commands (in Claude Code)
 | Command | What it does |
 |---|---|
-| `/setup-review` (or with a file, or one part: `context`, `labels`, `fields`, `search`, `pilot`) | set up a new review: interview, labels, paper profile, search strategy, trial on 2-3 papers |
+| `/setup-review` (or one part: `context`, `labels`, `fields`, `search`, `pilot`) | set up a new review: what it is about, your own or drafted labels, papers, trial on 2-3 papers; optionally a search strategy |
 | `/label-paper papers/x.pdf` (or `all`) | extract → label paragraphs + findings + profile → OpenAlex lookup → rebuild app |
 | `/summarize-topic <label>` / `stale` / `all` | write or refresh cited topic summaries (Topics tab); add `--with-notes` to include your notes |
 | `/ask <question>` | answer a question from the collection with references; saved in the Ask tab; `/ask --with-notes <question>` (or "use my notes") adds your notes |
 | `/ask-all <question>` / `update` | answer one question for every paper, with sources; shown as a column in the Papers tab. `update` fills in papers added later |
+
+## Other coding agents
+The tool is made for Claude Code and has only been used with it. Other coding agents that can read files and run commands on your computer (such as Codex CLI, Gemini CLI, OpenCode or Cursor) should be able to follow the same instructions through [AGENTS.md](AGENTS.md), but this is untested. A chat website cannot run it.
+- Many agents read `AGENTS.md` by themselves. If yours does not, start with: "Read AGENTS.md and follow it."
+- Then use the same commands. If your agent rejects the slash, leave it out: "label-paper papers/x.pdf".
+- Label one paper first and check it in the app. The scripts catch missing paragraphs and unknown labels, not poor judgement.
+- Use one model for all papers in a review, because models judge importance differently. `labeled_by` in `data/labels/<id>.json` shows which one made the labels.
+
+The app, the citation data, the semantic search and the paper search and download are ordinary scripts and need no AI agent.
 
 ## Semantic search
 `python scripts/embed.py` embeds every paragraph and finding with a local model (Qwen3-Embedding-0.6B, int8, ~1.1 GB, downloaded once into `~/.cache/fastembed`, offline after that). Then `python scripts/query.py semantic "your question"` ranks passages by meaning, with the usual `--labels`/`--function`/`--papers` filters, and `--like paper_id:p012` finds similar passages. It sits beside the labels and does not replace them. /ask and the topic summaries use it automatically. In the app, the **Similar** button under each paragraph lists the most similar paragraphs (up to 25 from other papers and 10 from the same paper, precomputed by `build_db.py`).
@@ -93,7 +115,7 @@ python scripts/new_project.py export "C:/path/framework"       # only the framew
 ```
 `create` copies the framework and makes empty `taxonomy.yaml` (levels and paragraph functions kept, no labels), `paper_fields.yaml`, `search.yaml`, `project_context.md`, `papers/` and `data/`. `upgrade` copies only framework files and never touches the project's taxonomy, papers or data. If you edited framework files in the project, it stops and lists them; `--overwrite` replaces them after copying yours to `framework-backup/`. `--dry-run` shows what would change.
 
-To get a new version: run `git pull` in the framework folder, then `upgrade` from there for each of your projects.
+To get a new version, run `python scripts/new_project.py update` in your project (or tell your agent "update the tool"). It downloads the newest version, shows what changed and runs `upgrade`. `update --from <file.zip>` does the same from a zip you were sent.
 
 ## Fine-tuning
 - Labels: edit `taxonomy.yaml` and bump `version`. For new labels, ask Claude for a partial relabel (`Only: labels=<id>`); there's no need to redo papers.

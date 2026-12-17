@@ -64,7 +64,8 @@ def edit_labels(action: str, paper: str, para: str) -> dict:
     if not manual:
         lab.pop("manual_noise")
     lab_path.write_text(json.dumps(lab, indent=1, ensure_ascii=False), encoding="utf-8")
-    build = subprocess.run([sys.executable, str(ROOT / "scripts" / "build_db.py")], cwd=ROOT,
+    venv = next((p for p in (ROOT / ".venv/Scripts/python.exe", ROOT / ".venv/bin/python") if p.exists()), None)
+    build = subprocess.run([str(venv or sys.executable), str(ROOT / "scripts" / "build_db.py")], cwd=ROOT,
                            capture_output=True, text=True, encoding="utf-8")
     result["build"] = (build.stdout + build.stderr).strip()
     return result

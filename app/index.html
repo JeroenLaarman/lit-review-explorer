@@ -1364,7 +1364,7 @@ function viewCandidates() {
          Ranked by influence among the relevant papers: citations from the other relevant papers (50%), citations per year (30%) and FWCI (20%).</p>`;
   const rows = res.map(c => `<tr>
       <td class="num">${c.rank}</td>
-      <td class="wide"><b>${esc(c.title)}</b>${c.pilot ? ' <span class="badge">pilot</span>' : ''}${c.seed ? ' <span class="badge out">cited in proposal</span>' : ''}
+      <td class="wide"><b>${esc(c.title)}</b>${c.pilot ? ' <span class="badge">pilot</span>' : ''}${c.seed ? ' <span class="badge out">known paper</span>' : ''}
         ${c.theme ? `<div class="sub">Theme: ${esc((C.themes || {})[c.theme] || c.theme)}</div>` : ''}<div class="sub">${esc((c.authors || []).slice(0, 3).join(', '))}${(c.authors || []).length > 3 ? ' et al.' : ''} · ${fmt(c.year)} · <code>${esc(c.id)}</code></div>
         <div class="sub"><i>${esc(c.reason)}</i></div></td>
       <td>${esc(c.venue || '–')}${c.source_type === 'conference' ? ' <span class="badge out">conf.</span>' : ''}</td>
