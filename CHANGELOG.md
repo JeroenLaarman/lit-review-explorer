@@ -5,6 +5,12 @@ Version of the Lit Review Explorer framework (scripts, app, agents, skills, MCP 
 Bump MAJOR when existing projects need manual steps after upgrading (say which), MINOR for new
 features, PATCH for fixes. Upgrade another project with `python scripts/new_project.py upgrade <folder>`.
 
+## 1.19.0 (2026-12-17)
+- Advice on which model to use: a mid-range model for labeling and `/ask-all` to save usage, the strongest one for
+  designing labels, summaries and `/ask`, with Claude and ChatGPT examples (README, "Which model to use?").
+- `/label-paper` and `/setup-review` let the user choose the labeling model before the first papers, and use the same
+  model for later papers. Before, labeling silently used the model of the chat.
+
 ## 1.18.3 (2026-12-17)
 - The app, docs and messages speak of "your AI agent" instead of one product: the tool is meant for any AI coding agent
   that can work with files. It has only been tested with Claude Code so far. MCP server 0.4.2 (wording only).

@@ -28,7 +28,7 @@ You can say more in the first message, for example:
 
 **Updating:** open the folder in your agent and say "update the tool". Your papers, labels and notes stay as they are.
 
-**Papers, privacy and cost.** The text of your papers is sent to the provider of your AI agent (for example Anthropic or OpenAI) when they are labeled. Check that your university's rules on AI tools and its library licences allow this. Labeling many papers uses a lot of your AI subscription's allowance, so start with a few. The project folder contains the full text of your papers (`papers/`, `data/`, `app/data.js`), so don't put it in a public repository.
+**Papers, privacy and cost.** The text of your papers is sent to the provider of your AI agent (for example Anthropic or OpenAI) when they are labeled. Check that your university's rules on AI tools and its library licences allow this. Labeling many papers uses a lot of your AI subscription's allowance, so start with a few and consider a [cheaper model for the labeling](#which-model-to-use). The project folder contains the full text of your papers (`papers/`, `data/`, `app/data.js`), so don't put it in a public repository.
 
 ### Installing by hand
 You need [Python](https://www.python.org/downloads/) 3.10 or newer. Download this repository (green **Code** button → Download ZIP, or `git clone`), and keep it apart from your reviews.
@@ -55,9 +55,23 @@ Any AI coding agent that can read files and run commands on your computer should
 - Most read [AGENTS.md](AGENTS.md) by themselves. If yours does not, start with: "Read AGENTS.md and follow it."
 - Use the same commands. If your agent rejects the slash, leave it out: "label-paper papers/x.pdf".
 - Label one paper first and check it in the app. The scripts catch missing paragraphs and unknown labels, not poor judgement.
-- Use one model for all papers in a review, because models judge importance differently. `labeled_by` in `data/labels/<id>.json` shows which one made the labels.
+- Label all papers in a review with the same model (see [Which model to use?](#which-model-to-use)). `labeled_by` in `data/labels/<id>.json` shows which one made the labels.
 
 The app, the citation data, the semantic search and the paper search and download are ordinary scripts and need no AI agent.
+
+## Which model to use?
+Labeling uses the most of your allowance by far, because the model reads every paragraph of every paper. It is also the most repetitive step, with clear instructions. So you can save a lot by labeling with a mid-range model and keeping the strongest one for the steps where judgement matters more.
+
+| Step | Kind of model | Claude | ChatGPT (Codex) |
+|---|---|---|---|
+| Designing the labels, topic summaries, `/ask` | the strongest you have | Opus | Astra |
+| Labeling papers, `/ask-all` | mid-range | Sonnet | Sol or Terra |
+| Not recommended for labeling without checking carefully | the smallest | Haiku | Luna |
+
+Model names change often; for other providers, pick the same kind of model. This is advice, not a test result: we have not yet compared how well different models label. So check it yourself when you try your labels on the first two or three papers, and use a stronger model if too many labels are wrong.
+
+- **How:** tell your agent, for example "label the papers with Sonnet". Agents that can start helper agents with another model do that; otherwise switch the model of the chat before you start labeling, and back afterwards. If you don't choose, labeling uses the same model as your chat.
+- **Use one model for all labels in a review**, because models judge importance differently. Choose it during the trial, not halfway.
 
 ## Semantic search
 `python scripts/embed.py` embeds every paragraph and finding with a local model (Qwen3-Embedding-0.6B, int8, ~1.1 GB, downloaded once into `~/.cache/fastembed`, offline after that). Then `python scripts/query.py semantic "your question"` ranks passages by meaning, with the usual `--labels`/`--function`/`--papers` filters, and `--like paper_id:p012` finds similar passages. It sits beside the labels and does not replace them. /ask and the topic summaries use it automatically. In the app, the **Similar** button under each paragraph lists the most similar paragraphs (up to 25 from other papers and 10 from the same paper, precomputed by `build_db.py`).

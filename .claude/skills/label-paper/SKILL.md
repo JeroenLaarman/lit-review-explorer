@@ -20,7 +20,12 @@ Argument: a PDF path, several paths, or `all` (every PDF in `papers/` without a 
    - Is the reading order right in two-column layouts?
    If the extraction is clearly broken, fix `scripts/extract_paragraphs.py` in a general way (not specific to one paper) before labeling. Then check that already-extracted papers still extract identically; paragraph ids must stay stable for papers that are already labeled. Small imperfections are fine; the labeler can mark junk as `noise`.
 
-4. **Label.** Spawn the `paper-labeler` agent once per paper with the prompt `Label paper_id: <id>`. For several papers, spawn them in parallel (at most about 5 at a time).
+4. **Choose the model**, once per review. Labeling reads every paragraph, so the model decides most of the cost.
+   - Other papers already labeled: use the same model, shown as `labeled_by` in `data/labels/*.json`, so the labels stay comparable. If that is not possible, or the user wants another one, say that the labels will be less comparable and let them decide.
+   - First papers: unless the user already chose, ask. Recommend a mid-range model of their provider (for example Claude Sonnet, or ChatGPT Sol or Terra) over the strongest one (Claude Opus, ChatGPT Astra) to save usage, and say that the quality has to be checked on the first papers. Advise against the smallest models (Claude Haiku, ChatGPT Luna).
+   - Start the labeling agents with that model if your tool allows it. If not, ask the user to switch the model of the chat for the labeling, and tell them when they can switch back.
+
+   **Label.** Spawn the `paper-labeler` agent once per paper with the prompt `Label paper_id: <id>`. For several papers, spawn them in parallel (at most about 5 at a time).
 
 5. **OpenAlex**: `python scripts/enrich_openalex.py <id> ...`. This adds citation counts, journal indicators and the reference list. If a paper is not found, check its DOI/title in the labels metadata.
 

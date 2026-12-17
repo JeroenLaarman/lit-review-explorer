@@ -67,14 +67,14 @@ Ask the user to put their PDFs in `papers/`, or to say where they are so you can
 
 ## 6. Try the labels
 Choose two or three papers that differ from each other (for example one method paper, one empirical study, one review).
-Tell the user that labeling reads every paragraph and uses part of their AI subscription's allowance, and that this trial shows how much one paper takes. After their OK, follow the label-paper skill for these papers. Then check the result:
+Tell the user that labeling reads every paragraph and uses part of their AI subscription's allowance, and that this trial shows how much one paper takes. Let them choose the model for labeling here (step 4 of the label-paper skill), because the rest of the review should use the same one. After their OK, follow the label-paper skill for these papers. Then check the result:
 - `python scripts/query.py labels`: labels on no paragraph, and labels on a large share of them.
 - Labels that often appear together, which may be one label or need a clearer border.
 - The labelers' suggested labels and unclear definitions.
 
 Ask the user to open the app (`open_app.bat`, on macOS/Linux `open_app.command`), and give them five to ten paragraphs to judge, as `<paper_id>:<pNNN>` with the labels they got and why you doubt them. Include a few that look right.
 
-Change the descriptions or labels where they disagree, and bump `version`. Update these papers with a partial relabel (`Only: labels=<ids>`). One or two rounds are enough. A label that is unused in three papers can still be useful, so let the user decide.
+If many labels are wrong although the descriptions are clear, label these papers again with a stronger model before changing the labels, and use that one from then on. Otherwise change the descriptions or labels where they disagree, and bump `version`. Update these papers with a partial relabel (`Only: labels=<ids>`). One or two rounds are enough. A label that is unused in three papers can still be useful, so let the user decide.
 
 ## 7. Search strategy (optional): `search.yaml`
 Do this when the user wants to find papers; otherwise skip it and say it can be done later with `/setup-review search`.

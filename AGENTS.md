@@ -22,6 +22,7 @@ Some instructions say to spawn the `paper-labeler` or `topic-synthesizer` agent.
 
 ## Labeling carefully
 - Read the whole extracted text of a paper and judge every paragraph yourself. Never label with a script, keyword matching or a guess from the section title.
-- Put your own model name in `labeled_by`. If papers in `data/labels/` were labeled by another model, tell the user before you label more: models judge importance differently, so one model per review is best.
+- Let the user choose the model for labeling before the first paper (step 4 of the label-paper skill). A mid-range model saves a lot of usage.
+- Put the exact name of the model that did the labeling in `labeled_by`. If papers in `data/labels/` were labeled by another model, tell the user before you label more: models judge importance differently, so one model per review is best.
 - Run `python scripts/build_db.py --check <paper_id>` after each paper and fix every error. The check finds wrong ids and missing paragraphs, not wrong judgement, so also re-read about five of your labeled paragraphs against `taxonomy.yaml`.
 - For the first paper in a project, ask the user to look at the result in the app before you continue.
