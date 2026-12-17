@@ -12,13 +12,21 @@ Argument: a PDF path, several paths, or `all` (every PDF in `papers/` without a 
 1. **Locate the PDF(s).** If a PDF is outside `papers/`, copy it into `papers/`. Publisher file names (e.g. `1-s2.0-S0166...-main.pdf`) make unreadable ids. Rename such files to `<firstauthor>-<year>-<two-or-three-title-words>.pdf` (check page 1 for these) before extracting. The paper id is the slugified file name.
 
 2. **Extract**:
-   `python scripts/extract_paragraphs.py papers/<file>.pdf` (or `--all`). Add `--force` to redo an extraction.
+   `python scripts/extract_paragraphs.py papers/<file>.pdf` (or `--all`). Add `--force` to redo an extraction. It refuses to change the paragraphs of a paper that is already labeled; use `--replace-labeled` only when the user wants that paper labeled again from scratch.
+
+2b. **Sort the blocks in doubt.** The script decides for every text block on a page what it is (body text, caption, footnote, table, algorithm...) and joins only body text into paragraphs. When it prints "in doubt", it had to guess on some pages. Do this before labeling, because it changes the paragraph ids. For each paper:
+   - Read `data/block_review/<id>.txt`. It shows the blocks of those pages with the role the rules gave them. `?` marks a guess; `+ p2b10` means the block continues the paragraph that holds block p2b10.
+   - Write `data/block_review/<id>.json` with **only the blocks that are wrong or marked `?`**, in the format explained at the top of `scripts/blocks.py`: copy the `blocks_hash`, then give a role per block or range (`"p6b02-p6b81": "figure"`), with `joins` where a block continues an earlier one or must start a new paragraph. Axis labels, legends and damaged symbols are `figure`; page headers and affiliations are `skip`. Both are left out, so never use them for real sentences.
+   - Look at the page in the PDF when the text alone does not settle it.
+   - You only sort blocks. Never retype, correct or add text: it always comes from the PDF.
+   - Run the extraction again with `--force`. It stops with a message when a decision is impossible. Pages may stay in doubt when you agree with the rules there; one round is normally enough.
 
 3. **Sanity-check the extraction** before labeling, because labeling bad paragraphs wastes effort. Look at the printed section list and skim `data/extracted/<id>.txt`:
    - Are the sections detected, and does the reference list come after the last section?
+   - Are footnotes, captions and tables separate from the body text (shown as `| footnote`, `| caption`, `| table`)?
    - Are the paragraphs roughly real paragraphs? Look for fragments that start lowercase or drop their first word, and for huge blocks of 300+ words that merge several paragraphs.
    - Is the reading order right in two-column layouts?
-   If the extraction is clearly broken, fix `scripts/extract_paragraphs.py` in a general way (not specific to one paper) before labeling. Then check that already-extracted papers still extract identically; paragraph ids must stay stable for papers that are already labeled. Small imperfections are fine; the labeler can mark junk as `noise`.
+   If the extraction is clearly broken, fix `scripts/blocks.py` (what a block is) or `scripts/extract_paragraphs.py` (how blocks are joined) in a general way (not specific to one paper) before labeling. Then check that already-extracted papers still extract identically; paragraph ids must stay stable for papers that are already labeled. Small imperfections are fine; the labeler can mark junk as `noise`.
 
 4. **Choose the model**, once per review. Labeling reads every paragraph, so the model decides most of the cost.
    - Other papers already labeled: use the same model, shown as `labeled_by` in `data/labels/*.json`, so the labels stay comparable. If that is not possible, or the user wants another one, say that the labels will be less comparable and let them decide.

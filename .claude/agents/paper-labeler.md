@@ -76,7 +76,7 @@ Every paragraph id in the .txt file must appear exactly once, either as a key in
 - Research-method labels (`case-study`, `simulation`, etc.) describe what the paragraph talks about, not the paper as a whole. The method section describing the simulation model gets `simulation` 3. An introduction sentence saying "we use simulation" gets `simulation` 1.
 - Literature-review paragraphs that summarise other studies: label the concepts those studies address, with levels following the paragraph's own emphasis.
 - Use the abstract and conclusion like any other paragraph. They often carry several level-2 labels.
-- Captions (`kind: caption`) and keywords get labels too, when meaningful.
+- Captions (`kind: caption`) and keywords get labels too, when meaningful. So do footnotes, tables and algorithms (`kind: footnote`, `table`, `algorithm`) that say something about a concept. Tables of bare numbers and footnotes with only an address, link or author details go in `noise`.
 - Put a paragraph in `noise` only when it is extraction junk: table fragments, affiliations, journal boilerplate, copyright lines, garbled text. Genuine but unlabeled content gets `[]`, not `noise`.
 - **`manual_noise` in the existing labels file lists paragraphs the user deleted in the app.** Keep those ids in `noise` and keep the `manual_noise` object unchanged, in full and partial runs alike. Do not label them, give them a function or cite them in findings.
 - Add a `note` only when the choice is non-obvious. Keep notes short.

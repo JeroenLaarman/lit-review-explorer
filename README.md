@@ -140,7 +140,7 @@ To get a new version, run `python scripts/new_project.py update` in your project
 - Labels: edit `taxonomy.yaml` and bump `version`. For new labels, ask your agent for a partial relabel (`Only: labels=<id>`); there's no need to redo papers.
 - Profile fields: edit `paper_fields.yaml`, then do a partial relabel with `Only: profile`.
 - A single wrong label: use "Copy ref" in the app and tell your agent, e.g. `greif-2020-digital-twins:p012 should be delivery-scheduling 3, not 2`.
-- Bad paragraph splitting: look at `data/extracted/<id>.txt` and ask your agent to tune `scripts/extract_paragraphs.py`.
+- Bad paragraph splitting: look at `data/extracted/<id>.txt` and ask your agent to sort the blocks of the bad pages (step 2b of `/label-paper`), or to tune the rules in `scripts/blocks.py`. Do this before labeling: it changes the paragraph numbers.
 
 ## License
 Copyright (C) 2026 Jeroen Laarman. The tool is free software under the [GNU Affero General Public License, version 3](LICENSE) (AGPL-3.0-only): you may use, change and share it. If you share a changed version, or let others use one over a network, you must make its source code available under the same license. It comes without any warranty.

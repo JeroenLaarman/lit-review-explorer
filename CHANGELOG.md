@@ -5,6 +5,15 @@ Version of the Lit Review Explorer framework (scripts, app, agents, skills, MCP 
 Bump MAJOR when existing projects need manual steps after upgrading (say which), MINOR for new
 features, PATCH for fixes. Upgrade another project with `python scripts/new_project.py upgrade <folder>`.
 
+## 1.21.0 (2026-12-17)
+- Better paragraphs: footnotes, captions, tables and pseudocode no longer end up inside body text. The extractor first
+  decides what every text block on a page is (new `scripts/blocks.py`) and joins only body text. Footnotes, tables and
+  algorithms are kept as their own paragraphs (`kind: footnote`, `table`, `algorithm`).
+- Pages where the rules had to guess are listed in `data/block_review/`. The agent sorts those blocks before labeling
+  (step 2b of `/label-paper`). It only decides what a block is and what it continues; the text always comes from the PDF.
+- `extract_paragraphs.py --force` no longer replaces the extraction of a labeled paper when its paragraphs would change
+  (`--replace-labeled` does). Existing papers keep their paragraphs and labels; only new papers use the new rules.
+
 ## 1.20.0 (2026-12-17)
 - Fixed: `embed.py` could freeze a laptop. Texts were batched by eight whatever their length, so one long table took
   more than 20 GB of memory. Batches are now sized by text length, memory is given back after each batch, and texts
