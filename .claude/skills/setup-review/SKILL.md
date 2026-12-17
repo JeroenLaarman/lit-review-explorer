@@ -7,15 +7,15 @@ description: Set up a new literature review project with the user - they explain
 
 Argument (optional): what the review is about, or one part to do: `context`, `labels`, `fields`, `pilot` or `search`.
 
-The user knows their field; you know how this tool works. They may never have used Claude Code or a terminal, so explain in plain words and run the commands yourself. The labels decide what they can find later, so they approve every file before it is written. Work through the steps in order and finish one before starting the next.
+The user knows their field; you know how this tool works. They may never have used an AI coding agent or a terminal, so explain in plain words and run the commands yourself. The labels decide what they can find later, so they approve every file before it is written. Work through the steps in order and finish one before starting the next.
 
 ## 0. Where are we?
 Run `python scripts/check_setup.py`. It shows which files are ready, so an interrupted setup continues at the first `TODO`.
-- **"No project.yaml"**: this is the framework copy. Ask for a name, a topic (it completes "a literature review on ...") and a folder next to this one. Run `python scripts/new_project.py create "<folder>" --name "..." --topic "..."`, ask the user to open that folder in Claude Code and run `/setup-review` there, and stop.
+- **"No project.yaml"**: this is the framework copy. Ask for a name, a topic (it completes "a literature review on ...") and a folder next to this one. Run `python scripts/new_project.py create "<folder>" --name "..." --topic "..."`, ask the user to open that folder in their AI agent and run `/setup-review` there, and stop.
 - **Packages missing**: run `python -m pip install -r requirements.txt` after telling the user what it installs. If `python` is not found on macOS or Linux, follow step 5 of `INSTALL.md`.
 - **Papers already labeled, or a file already filled in**: never replace it. Ask what they want to change and edit only that. Label ids that are in use stay the same (see "After taxonomy / field changes" in the label-paper skill).
 
-In a first setup, say in two or three sentences what will happen: they explain what the review is about, they give their own labels or you draft them, they add their papers, and you try the labels on two or three of those. Say also that the text of their papers is sent to Claude when labeling, and that they should check their university's rules on AI tools and library licences first.
+In a first setup, say in two or three sentences what will happen: they explain what the review is about, they give their own labels or you draft them, they add their papers, and you try the labels on two or three of those. Say also that the text of their papers is sent to the provider of their AI agent when labeling, and that they should check their university's rules on AI tools and library licences first.
 
 ## 1. What is the review about?
 Ask the user to explain in their own words what the literature review is about. A few sentences in the chat are enough; they don't need a document. (If they point to a file or have already explained it, use that and don't ask again.)
@@ -67,7 +67,7 @@ Ask the user to put their PDFs in `papers/`, or to say where they are so you can
 
 ## 6. Try the labels
 Choose two or three papers that differ from each other (for example one method paper, one empirical study, one review).
-Tell the user that labeling reads every paragraph and uses part of their Claude allowance, and that this trial shows how much one paper takes. After their OK, follow the label-paper skill for these papers. Then check the result:
+Tell the user that labeling reads every paragraph and uses part of their AI subscription's allowance, and that this trial shows how much one paper takes. After their OK, follow the label-paper skill for these papers. Then check the result:
 - `python scripts/query.py labels`: labels on no paragraph, and labels on a large share of them.
 - Labels that often appear together, which may be one label or need a clearer border.
 - The labelers' suggested labels and unclear definitions.

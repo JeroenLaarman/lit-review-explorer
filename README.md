@@ -5,7 +5,7 @@ Label every paragraph of each paper with topics and importance levels, extract f
 ## Install
 **The easiest way is to let your AI coding agent install it.** The agent downloads the tool, sets it up and helps you start your review.
 
-You need an AI coding agent that can work with files on your computer. The tool is made for [Claude Code](https://claude.com/claude-code), which is also in the Claude desktop app. Others, such as Codex, likely work too but are [untested](#other-coding-agents). A chat website cannot install or run it.
+You can use any AI coding agent that can work with files on your computer, such as Claude Code, Codex, Gemini CLI, OpenCode or Cursor. So far it has only been [tested with Claude Code](#which-ai-agents-work). A chat website cannot install or run it.
 
 1. Make a new, empty folder for your review.
 2. Optional: put documents in it that help.
@@ -28,7 +28,7 @@ You can say more in the first message, for example:
 
 **Updating:** open the folder in your agent and say "update the tool". Your papers, labels and notes stay as they are.
 
-**Papers, privacy and cost.** The text of your papers is sent to Claude (or to the provider of the agent you use) when they are labeled. Check that your university's rules on AI tools and its library licences allow this. Labeling many papers uses a lot of your Claude allowance, so start with a few. The project folder contains the full text of your papers (`papers/`, `data/`, `app/data.js`), so don't put it in a public repository.
+**Papers, privacy and cost.** The text of your papers is sent to the provider of your AI agent (for example Anthropic or OpenAI) when they are labeled. Check that your university's rules on AI tools and its library licences allow this. Labeling many papers uses a lot of your AI subscription's allowance, so start with a few. The project folder contains the full text of your papers (`papers/`, `data/`, `app/data.js`), so don't put it in a public repository.
 
 ### Installing by hand
 You need [Python](https://www.python.org/downloads/) 3.10 or newer. Download this repository (green **Code** button → Download ZIP, or `git clone`), and keep it apart from your reviews.
@@ -39,9 +39,9 @@ python -m pip install -r requirements.txt
 ```
 On macOS and Linux, use `python3` and a virtual environment in the project folder: `python3 -m venv .venv`, then `.venv/bin/python -m pip install -r requirements.txt`. The app and the agents use `.venv` when it is there.
 
-Then open the project folder in Claude Code and run `/setup-review`. You can stop at any time; running it again continues where you were. To do it without the agent, fill in `project_context.md`, `taxonomy.yaml` (roughly 20-60 labels), `paper_fields.yaml` and `search.yaml` yourself, and check them with `python scripts/check_setup.py`. Put your PDFs in `papers/` and run `/label-paper all`. The first semantic search downloads a model of about 1.1 GB.
+Then open the project folder in your AI agent and run `/setup-review`. You can stop at any time; running it again continues where you were. To do it without the agent, fill in `project_context.md`, `taxonomy.yaml` (roughly 20-60 labels), `paper_fields.yaml` and `search.yaml` yourself, and check them with `python scripts/check_setup.py`. Put your PDFs in `papers/` and run `/label-paper all`. The first semantic search downloads a model of about 1.1 GB.
 
-## Commands (in Claude Code)
+## Commands (in your AI agent)
 | Command | What it does |
 |---|---|
 | `/setup-review` (or one part: `context`, `labels`, `fields`, `search`, `pilot`) | set up a new review: what it is about, your own or drafted labels, papers, trial on 2-3 papers; optionally a search strategy |
@@ -50,10 +50,10 @@ Then open the project folder in Claude Code and run `/setup-review`. You can sto
 | `/ask <question>` | answer a question from the collection with references; saved in the Ask tab; `/ask --with-notes <question>` (or "use my notes") adds your notes |
 | `/ask-all <question>` / `update` | answer one question for every paper, with sources; shown as a column in the Papers tab. `update` fills in papers added later |
 
-## Other coding agents
-The tool is made for Claude Code and has only been used with it. Other coding agents that can read files and run commands on your computer (such as Codex CLI, Gemini CLI, OpenCode or Cursor) should be able to follow the same instructions through [AGENTS.md](AGENTS.md), but this is untested. A chat website cannot run it.
-- Many agents read `AGENTS.md` by themselves. If yours does not, start with: "Read AGENTS.md and follow it."
-- Then use the same commands. If your agent rejects the slash, leave it out: "label-paper papers/x.pdf".
+## Which AI agents work?
+Any AI coding agent that can read files and run commands on your computer should work, because the instructions are plain text files that every agent can follow. **So far the tool has only been tested with Claude Code.** If you use another agent:
+- Most read [AGENTS.md](AGENTS.md) by themselves. If yours does not, start with: "Read AGENTS.md and follow it."
+- Use the same commands. If your agent rejects the slash, leave it out: "label-paper papers/x.pdf".
 - Label one paper first and check it in the app. The scripts catch missing paragraphs and unknown labels, not poor judgement.
 - Use one model for all papers in a review, because models judge importance differently. `labeled_by` in `data/labels/<id>.json` shows which one made the labels.
 
@@ -66,7 +66,7 @@ The app, the citation data, the semantic search and the paper search and downloa
 `search.yaml` defines the OpenAlex queries (grouped into themes), the screening criteria and the ranking. The steps:
 ```
 python scripts/discover.py harvest                 # pull candidates from OpenAlex
-python scripts/discover.py screen-export --per-theme 40   # batches for Claude to screen (title + abstract)
+python scripts/discover.py screen-export --per-theme 40   # batches for your AI agent to screen (title + abstract)
 python scripts/discover.py rank                    # core list: relevant, influential, balanced per theme
 python scripts/discover.py fetch --top 10          # download open-access PDFs (+ library proxy, see below)
 python scripts/discover.py ingest                  # after you saved PDFs into papers/inbox/
@@ -99,7 +99,7 @@ Double-click **`open_app.bat`** (macOS/Linux: `open_app.command`), and refresh a
 - **Matrix**: papers × labels heatmap. **Taxonomy**: the label and field definitions, plus labels the agent suggested.
 
 ## Using the collection outside this folder (MCP bundle)
-`python scripts/build_mcpb.py` builds `dist/<mcp_name>.mcpb` (name from `project.yaml`). Install it in Claude Desktop (Settings → Extensions → drag it in) and point it at this project folder. Claude can then search the paragraphs, findings, paper profiles, topic summaries and references from any conversation. Details in [mcpb/README.md](mcpb/README.md).
+`python scripts/build_mcpb.py` builds `dist/<mcp_name>.mcpb` (name from `project.yaml`). In Claude Desktop, install it under Settings → Extensions (drag it in) and point it at this project folder. Other apps that support MCP can use the same server without the bundle. Your AI can then search the paragraphs, findings, paper profiles, topic summaries and references from any conversation. Details in [mcpb/README.md](mcpb/README.md).
 
 ## Journal quality
 From OpenAlex (free): **2-yr mean citedness** (comparable to an impact factor) and the journal **h-index**. For each paper: citation count, **FWCI** (field-weighted citation impact; 1.0 = world average) and its citation percentile. Citation counts change over time; refresh with `python scripts/enrich_openalex.py --refresh`.
@@ -118,10 +118,10 @@ python scripts/new_project.py export "C:/path/framework"       # only the framew
 To get a new version, run `python scripts/new_project.py update` in your project (or tell your agent "update the tool"). It downloads the newest version, shows what changed and runs `upgrade`. `update --from <file.zip>` does the same from a zip you were sent.
 
 ## Fine-tuning
-- Labels: edit `taxonomy.yaml` and bump `version`. For new labels, ask Claude for a partial relabel (`Only: labels=<id>`); there's no need to redo papers.
+- Labels: edit `taxonomy.yaml` and bump `version`. For new labels, ask your agent for a partial relabel (`Only: labels=<id>`); there's no need to redo papers.
 - Profile fields: edit `paper_fields.yaml`, then do a partial relabel with `Only: profile`.
-- A single wrong label: use "Copy ref" in the app and tell Claude, e.g. `greif-2020-digital-twins:p012 should be delivery-scheduling 3, not 2`.
-- Bad paragraph splitting: look at `data/extracted/<id>.txt` and ask Claude to tune `scripts/extract_paragraphs.py`.
+- A single wrong label: use "Copy ref" in the app and tell your agent, e.g. `greif-2020-digital-twins:p012 should be delivery-scheduling 3, not 2`.
+- Bad paragraph splitting: look at `data/extracted/<id>.txt` and ask your agent to tune `scripts/extract_paragraphs.py`.
 
 ## License
 Copyright (C) 2026 Jeroen Laarman. The tool is free software under the [GNU Affero General Public License, version 3](LICENSE) (AGPL-3.0-only): you may use, change and share it. If you share a changed version, or let others use one over a network, you must make its source code available under the same license. It comes without any warranty.

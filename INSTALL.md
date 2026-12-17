@@ -70,7 +70,7 @@ Tell them briefly:
 - The project folder will contain the full text of papers, so it should not be shared publicly.
 - They can say "update the tool" at any time. The first semantic search downloads a model of about 1.1 GB.
 
-Then offer to set up the review now: they explain what it is about, give their own labels or let you draft them, and add their papers. Use what they already told you. If they agree, read `CLAUDE.md` (and `AGENTS.md` if you are not Claude Code), then read `.claude/skills/setup-review/SKILL.md` and follow it. Commands such as `/setup-review` may only appear after the folder is closed and opened again, so don't wait for them.
+Then offer to set up the review now: they explain what it is about, give their own labels or let you draft them, and add their papers. Use what they already told you. If they agree, read `CLAUDE.md` and `AGENTS.md`, then read `.claude/skills/setup-review/SKILL.md` and follow it. Commands such as `/setup-review` may only appear after the folder is closed and opened again, so don't wait for them.
 
 ## Updating
 When the user asks to update the tool, run this in the project folder:

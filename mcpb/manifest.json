@@ -2,9 +2,9 @@
   "manifest_version": "0.2",
   "name": "lit-review-explorer",
   "display_name": "Lit Review Explorer",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "Query your labeled {topic} literature collection: paragraphs by label and function, findings, paper profiles, topic summaries and references.",
-  "long_description": "Exposes the paragraph-level labeled literature collection built with the Lit Review Explorer project. Claude can search paragraphs by taxonomy label, importance level (1 mentioned, 2 discussed, 3 central) and paragraph function (result, method, definition, literature, limitation, ...), list extracted findings with their values and context, read paper profiles with citation metrics, open a single paragraph with its neighbours, read topic summaries, list cited works that are not in the collection yet, follow a paper's citation lineage within the collection, list the works around the collection most tied to it (gaps), and read the user's own notes on papers, paragraphs and findings. All answers carry citable references like [paper_id:p012]. The server reads app/data.js from the project folder, so it always reflects the latest build.",
+  "long_description": "Exposes the paragraph-level labeled literature collection built with the Lit Review Explorer project. The AI can search paragraphs by taxonomy label, importance level (1 mentioned, 2 discussed, 3 central) and paragraph function (result, method, definition, literature, limitation, ...), list extracted findings with their values and context, read paper profiles with citation metrics, open a single paragraph with its neighbours, read topic summaries, list cited works that are not in the collection yet, follow a paper's citation lineage within the collection, list the works around the collection most tied to it (gaps), and read the user's own notes on papers, paragraphs and findings. All answers carry citable references like [paper_id:p012]. The server reads app/data.js from the project folder, so it always reflects the latest build.",
   "author": {
     "name": "Lit Review Explorer"
   },

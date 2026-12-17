@@ -199,7 +199,7 @@ def search_yaml(topic: str) -> str:
 # Queries are matched in title + abstract: a quoted phrase, or a boolean expression with
 # AND / OR / NOT and quoted phrases (no * wildcards, no commas). Per query the most-cited
 # `per_query` works are pulled. Seeds are always added, and so are works cited by
-# >= `seed_cocitation` seeds. The pool is screened by Claude and ranked by influence,
+# >= `seed_cocitation` seeds. The pool is screened by the AI agent and ranked by influence,
 # with a quota per theme.
 
 version: "0.1"
@@ -354,7 +354,7 @@ def create(target: Path, name: str, topic: str):
     loose = [p.name for p in sorted(target.glob("*.pdf"))]
     if loose:
         print(f"PDFs in the project folder: {', '.join(loose)}. Move the ones that are papers to papers/")
-    print("Next: open the folder in Claude Code (or another coding agent) and run /setup-review. You explain your review and")
+    print("Next: open the folder in your AI agent and run /setup-review. You explain your review and")
     print("give your own labels or have them drafted. Put your PDFs in papers/.")
 
 

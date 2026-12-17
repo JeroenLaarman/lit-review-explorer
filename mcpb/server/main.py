@@ -9,7 +9,7 @@ import os
 import sys
 from pathlib import Path
 
-SERVER_INFO = {"name": "lit-review-explorer", "version": "0.4.1"}
+SERVER_INFO = {"name": "lit-review-explorer", "version": "0.4.2"}
 PROTOCOL_VERSION = "2025-06-18"
 PREFIX = "window.LIT_DATA = "
 NOTES_PREFIX = "window.LIT_NOTES = "
@@ -247,7 +247,7 @@ def t_topic_summary(args):
     s = next((x for x in d.get("summaries", []) if x["label"] == label), None)
     if not s:
         have = ", ".join(x["label"] for x in d.get("summaries", [])) or "none yet"
-        return f"No summary for '{label}'. Available: {have}. Generate one with /summarize-topic in Claude Code."
+        return f"No summary for '{label}'. Available: {have}. Generate one with /summarize-topic in your AI agent, in the project folder."
     return (f"# {label} (based on {len(s.get('papers', []))} papers, written {s.get('generated_at', '')[:10]})\n\n"
             f"{s['text']}")
 

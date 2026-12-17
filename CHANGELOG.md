@@ -5,6 +5,10 @@ Version of the Lit Review Explorer framework (scripts, app, agents, skills, MCP 
 Bump MAJOR when existing projects need manual steps after upgrading (say which), MINOR for new
 features, PATCH for fixes. Upgrade another project with `python scripts/new_project.py upgrade <folder>`.
 
+## 1.18.3 (2026-12-17)
+- The app, docs and messages speak of "your AI agent" instead of one product: the tool is meant for any AI coding agent
+  that can work with files. It has only been tested with Claude Code so far. MCP server 0.4.2 (wording only).
+
 ## 1.18.2 (2026-12-17)
 - The tool is now licensed under the GNU AGPL, version 3 (`LICENSE`, and a License section in the README).
 
@@ -25,8 +29,8 @@ features, PATCH for fixes. Upgrade another project with `python scripts/new_proj
 - Fixed: a review name or topic with a colon or quote gave a broken `project.yaml`.
 
 ## 1.17.0 (2026-12-17)
-- New `AGENTS.md`: lets coding agents other than Claude Code follow the same instructions (skills, labeling and summary
-  agents), with extra checks on labeling quality. Not tested with other agents yet; Claude Code stays the recommended one.
+- New `AGENTS.md`: lets any AI coding agent follow the same instructions (skills, labeling and summary
+  agents), with extra checks on labeling quality. Only tested with Claude Code so far.
 - README: section on other coding agents. `mcpb/README.md`: how to connect the MCP server to other apps.
 
 ## 1.16.0 (2026-12-17)

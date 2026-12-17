@@ -2,8 +2,8 @@
 
 Steps:
   python scripts/discover.py harvest            # OpenAlex queries -> data/candidates/pool.json
-  python scripts/discover.py screen-export 300  # top-N pool items -> screening batches for Claude
-  (Claude screens batches -> data/candidates/screening/<batch>.json)
+  python scripts/discover.py screen-export 300  # top-N pool items -> screening batches for the AI agent
+  (the AI agent screens batches -> data/candidates/screening/<batch>.json)
   python scripts/discover.py rank               # relevant + influential -> data/candidates/core.json
   python scripts/discover.py fetch --top 10     # download PDFs of the top N into papers/ (OpenAlex, Semantic
                                                 #   Scholar, CORE, Elsevier API, your library proxy; keys and

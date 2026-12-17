@@ -968,8 +968,8 @@ function viewTopics() {
       return `<tr class="prow" data-act="topic" data-l="${l}"><td><b>${esc(labelName(l))}</b><div class="sub">${esc(LABELS[l].category)}</div></td>
         <td class="num">${counts[l]}</td><td>${s ? (stale ? `<span class="badge warn">${stale} new paper${stale > 1 ? 's' : ''} since</span>` : s.notes_changed?.length ? '' : '<span class="badge">up to date</span>') + notesBadges(s, s.text) : '<span class="sub">none yet</span>'}</td></tr>`;
     }).join('');
-    body = `<div class="hint">Topic summaries are written by Claude from the labeled paragraphs and findings, with clickable references.
-        Generate or refresh them in Claude Code with <code>/summarize-topic &lt;label&gt;</code> or <code>/summarize-topic stale</code>.</div>
+    body = `<div class="hint">Topic summaries are written by your AI agent from the labeled paragraphs and findings, with clickable references.
+        Generate or refresh them in your AI agent with <code>/summarize-topic &lt;label&gt;</code> or <code>/summarize-topic stale</code>.</div>
       ${rows ? `<div class="twrap"><table class="tbl"><thead><tr><th>Topic</th><th>Papers (level ≥ 2)</th><th>Summary</th></tr></thead><tbody>${rows}</tbody></table></div>`
         : '<p class="empty">No labeled papers yet.</p>'}`;
   } else {
@@ -982,7 +982,7 @@ function viewTopics() {
       ${s ? `<p class="sub">Based on ${s.papers.length} paper${s.papers.length === 1 ? '' : 's'}${s.n_paragraphs ? `, ${s.n_paragraphs} paragraphs` : ''} · written ${esc((s.generated_at || '').slice(0, 10))}${s.generated_by ? ' by ' + esc(s.generated_by) : ''}
           ${stale.length ? ` · <span class="badge warn">${stale.length} newer paper${stale.length > 1 ? 's' : ''} not included: ${stale.map(p => esc(PAPER[p].short)).join(', ')}</span>` : ''}${notesBadges(s, s.text)}</p>
           <div class="card">${renderMd(s.text)}</div>`
-        : `<div class="hint">No summary yet. In Claude Code, run <code>/summarize-topic ${esc(id)}</code>.</div>`}
+        : `<div class="hint">No summary yet. In your AI agent, run <code>/summarize-topic ${esc(id)}</code>.</div>`}
       <div class="summary" style="margin-top:18px"><b>Findings on this topic (${fs.length})</b><span class="spacer"></span>
         <button class="linkbtn" data-act="gotolabel" data-l="${id}">Read the paragraphs →</button></div>
       ${fs.map(f => findingCard(f)).join('') || '<p class="sub">None yet.</p>'}
@@ -1388,9 +1388,9 @@ function viewAsk() {
   const side = searchBox('words in question or answer…')
     + `<p class="sub">${D.answers.length} saved answer${D.answers.length === 1 ? '' : 's'}.</p>`
     + res.map(a => `<button class="lab" data-act="scrollans" data-a="${esc(a.id)}"><span>${esc(a.question)}</span></button>`).join('');
-  const body = `<div class="hint">Ask a question in Claude Code with <code>/ask &lt;your question&gt;</code>. For example:
+  const body = `<div class="hint">Ask a question in your AI agent with <code>/ask &lt;your question&gt;</code>. For example:
       <code>/ask which papers quantify cost savings from better material supply?</code>
-      Claude searches the labeled paragraphs, findings and profiles, answers with clickable references, and saves the answer here.</div>
+      It searches the labeled paragraphs, findings and profiles, answers with clickable references, and saves the answer here.</div>
     ${res.map(a => `<article class="card" id="ans-${esc(a.id)}">
       <div class="meta"><span>${esc((a.asked_at || '').slice(0, 16).replace('T', ' '))}</span>${notesBadges(a, a.answer)}</div>
       <h3 style="margin:0 0 10px;font-size:17px">${esc(a.question)}</h3>

@@ -1,8 +1,8 @@
-# Instructions for coding agents other than Claude Code
+# Instructions for AI coding agents
 
-This framework was written for Claude Code, which reads `CLAUDE.md` and `.claude/` by itself. If you are another coding agent, you can do the same work: you need to read and write files and run commands in this folder.
+Any coding agent that can read and write files and run commands in this folder can do this work. The instructions are plain text in `CLAUDE.md` and `.claude/`; those names are only a convention, and the files are meant for every agent. (Claude Code loads them by itself and can skip this file.)
 
-**First read `CLAUDE.md` completely.** It describes the pipeline, the files and the rules, and all of it applies to you too. This file only says how to do what Claude Code does automatically.
+**First read `CLAUDE.md` completely.** It describes the pipeline, the files and the rules, and all of it applies to you. This file only explains how to use the commands and agents when your tool does not load them by itself.
 
 ## Commands
 When the user types one of these, or asks for it in their own words, read the file and follow it step by step. Text after the command is its argument. For "update the tool", see "Updating" in `INSTALL.md`. If your tool does not accept a leading slash, the user can write "setup-review" or "label-paper all".

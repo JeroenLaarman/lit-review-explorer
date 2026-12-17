@@ -1,10 +1,10 @@
 # Lit Review Explorer (MCP bundle)
 
-Lets Claude query your labeled literature collection in any conversation, not just in the project folder.
+Lets your AI app query your labeled literature collection in any conversation, not just in the project folder.
 
 ## Install
 1. Build the bundle: `python scripts/build_mcpb.py` → `dist/lit-review-explorer.mcpb`
-2. Claude Desktop → Settings → Extensions → drag the `.mcpb` file in → Install.
+2. In Claude Desktop: Settings → Extensions → drag the `.mcpb` file in → Install.
 3. Set **Project folder** to the Lit Review Explorer project (the folder containing `app/data.js`).
 
 **Other apps that support MCP:** skip the bundle and add a stdio server with command `python` (macOS/Linux: `python3`), argument `<project folder>/mcpb/server/main.py` and environment variable `LIT_REVIEW_PROJECT_DIR` set to the project folder. Use full paths. Where to enter this differs per app.
@@ -28,5 +28,5 @@ Every answer carries references like `[greif-2020-digital-twins:p058]` that you 
 
 ## Notes
 - The server reads `app/data.js`, so it always reflects the last `python scripts/build_db.py`, and `app/notes.js`, which the app rewrites on every note you save. It reloads by itself when these files change; no restart needed.
-- It only reads. Labeling, searching for new papers and rebuilding stay in Claude Code in the project folder.
+- It only reads. Labeling, searching for new papers and rebuilding are done by your AI agent in the project folder.
 - Bump `version` in `mcpb/manifest.json` when you change the server, then rebuild and reinstall.
