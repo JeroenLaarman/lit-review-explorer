@@ -1,6 +1,6 @@
 # Installing Lit Review Explorer (instructions for AI coding agents)
 
-**People:** see "Install" in [README.md](README.md). You only need to paste one sentence into your AI agent.
+**People:** see "How to install" in [README.md](README.md). You only need to paste one sentence into your AI agent.
 
 **Agents:** the user asked you to install this tool. Follow the steps in order. The user may have no experience with Git, Python or a terminal: run the commands yourself, explain in plain words what you do, and don't ask them to type commands unless you cannot run them.
 

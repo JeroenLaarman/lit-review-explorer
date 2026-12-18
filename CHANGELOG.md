@@ -5,6 +5,10 @@ Version of the Lit Review Explorer framework (scripts, app, agents, skills, MCP 
 Bump MAJOR when existing projects need manual steps after upgrading (say which), MINOR for new
 features, PATCH for fixes. Upgrade another project with `python scripts/new_project.py upgrade <folder>`.
 
+## 1.21.1 (2026-12-18)
+- README: three screenshots at the top (Paragraphs tab, PDF reader, Matrix), each with a short caption.
+- README: the "Install" section is now called "How to install".
+
 ## 1.21.0 (2026-12-17)
 - Better paragraphs: footnotes, captions, tables and pseudocode no longer end up inside body text. The extractor first
   decides what every text block on a page is (new `scripts/blocks.py`) and joins only body text. Footnotes, tables and

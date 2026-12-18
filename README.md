@@ -2,7 +2,18 @@
 
 Label every paragraph of each paper with topics and importance levels, extract findings and a structured profile per paper, pull citation data from OpenAlex, and browse all of it in one app, together with your own notes.
 
-## Install
+![Paragraphs tab](https://github.com/JeroenLaarman/lit-review-explorer/raw/main/docs/screenshots/paragraphs.png)
+**Find what papers say about a topic.** Pick one or more labels, a minimum importance and the part of the paper (here: discussion sections). Every paragraph shows its section, labels, citation counts and journal score, with a link to the page in the PDF.
+
+![PDF reader](https://github.com/JeroenLaarman/lit-review-explorer/raw/main/docs/screenshots/pdf-reader.png)
+**Read the paper with your labels on the page.** The PDF reader shades the paragraphs that match the selected labels (darker = more important) and lets you step through them or jump to a section.
+
+![Matrix tab](https://github.com/JeroenLaarman/lit-review-explorer/raw/main/docs/screenshots/matrix.png)
+**See which papers cover which topics.** The matrix counts the labeled paragraphs per paper and label; click a cell to read them.
+
+<sub>Screenshots from an example review. Paragraph text shown is from open-access papers under CC BY: Deng et al. (2021) and Madubuike et al. (2022), ITcon; Sacks et al. (2020), Data-Centric Engineering.</sub>
+
+## How to install
 **The easiest way is to let your AI coding agent install it.** The agent downloads the tool, sets it up and helps you start your review.
 
 You can use any AI coding agent that can work with files on your computer, such as Claude Code, Codex, Gemini CLI, OpenCode or Cursor. So far it has only been [tested with Claude Code](#which-ai-agents-work). A chat website cannot install or run it.
