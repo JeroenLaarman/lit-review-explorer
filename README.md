@@ -19,7 +19,7 @@ Label every paragraph of each paper with topics and importance levels, extract f
 You can use any AI coding agent that can work with files on your computer, such as Claude Code, Codex, Gemini CLI, OpenCode or Cursor. So far it has only been [tested with Claude Code](#which-ai-agents-work). A chat website cannot install or run it.
 
 1. Make a new, empty folder for your review.
-2. Optional: put documents in it that help.
+2. Optional: put documents in the folder that help.
    - The Excel sheet with journal scores (AIP) from your university library. The app then shows a score for each paper's journal.
    - PDFs of a few papers you want to review. You can always add more later.
 3. Open that folder in your AI agent (such as Claude Code or Codex) and paste this:
