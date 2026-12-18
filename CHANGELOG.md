@@ -5,6 +5,9 @@ Version of the Lit Review Explorer framework (scripts, app, agents, skills, MCP 
 Bump MAJOR when existing projects need manual steps after upgrading (say which), MINOR for new
 features, PATCH for fixes. Upgrade another project with `python scripts/new_project.py upgrade <folder>`.
 
+## 1.21.5 (2026-12-18)
+- README: the new Matrix screenshot has a new file name, so browsers no longer show the old, cached one.
+
 ## 1.21.4 (2026-12-18)
 - Matrix: papers that are not labeled yet are left out (they had an empty row), and listed above the table.
 - A paper without known authors (not labeled, not looked up in OpenAlex) is named after its file, e.g. "Hussein (2021)"

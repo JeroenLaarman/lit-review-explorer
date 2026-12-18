@@ -8,7 +8,7 @@ Label every paragraph of each paper with topics and importance levels, extract f
 ![PDF reader](https://github.com/JeroenLaarman/lit-review-explorer/raw/main/docs/screenshots/pdf-reader.png)
 **Read the paper with your labels on the page.** The PDF reader shades the paragraphs that match the selected labels (darker = more important) and lets you step through them or jump to a section.
 
-![Matrix tab](https://github.com/JeroenLaarman/lit-review-explorer/raw/main/docs/screenshots/matrix.png)
+![Matrix tab](https://github.com/JeroenLaarman/lit-review-explorer/raw/main/docs/screenshots/matrix-2.png)
 **See which papers cover which topics.** The matrix counts the labeled paragraphs per paper and label; click a cell to read them.
 
 <sub>Screenshots from an example review. Paragraph text shown is from open-access papers under CC BY: Deng et al. (2021) and Madubuike et al. (2022), ITcon; Sacks et al. (2020), Data-Centric Engineering.</sub>
