@@ -390,6 +390,8 @@ function shortName(p) {
     const last = a.includes(',') ? a.split(',')[0] : a.split(' ').slice(-1)[0];
     return `${last}${p.authors.length > 1 ? ' et al.' : ''}${p.year ? ` (${p.year})` : ''}`;
   }
+  const m = /^([a-z]+)-(\d{4})-/.exec(p.id);  // file names are <author>-<year>-<words>
+  if (m) return `${m[1][0].toUpperCase()}${m[1].slice(1)} (${m[2]})`;
   return p.title.length > 50 ? p.title.slice(0, 48) + '…' : p.title;
 }
 
@@ -1485,7 +1487,8 @@ function notesMarkdown(list) {
 
 // ---------- matrix ----------
 function viewMatrix() {
-  const papers = D.papers.filter(paperPass);
+  const shown = D.papers.filter(paperPass), papers = shown.filter(p => p.labeled);
+  const unlabeled = shown.filter(p => !p.labeled);
   const m = {}; let max = 1;
   PARAS.forEach(p => {
     if ((p.noise && !S.noise) || !paperPass(p.paper)) return;
@@ -1504,6 +1507,7 @@ function viewMatrix() {
   }).join('')}</tr>`).join('');
   const body = `<div class="summary"><span>Paragraphs per paper and label, importance</span>
       <span style="display:inline-flex">${seg('min', [[1, '1+'], [2, '2+'], [3, '3']])}</span><span>· click a cell to read those paragraphs</span></div>
+    ${unlabeled.length ? `<div class="sub">Not labeled yet, so left out: ${unlabeled.map(p => esc(p.short)).join(', ')}.</div>` : ''}
     ${used.length ? `<div class="mwrap"><table class="matrix"><thead>${head}</thead><tbody>${rows}</tbody></table></div>`
                   : '<p class="empty">No labeled paragraphs match.</p>'}`;
   layout(paperFilters() + clearAll(), body, true);
