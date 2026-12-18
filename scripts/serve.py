@@ -1,4 +1,4 @@
-"""Serve the project folder for the app on 127.0.0.1:8765, or the next free port (only reachable from this PC).
+"""Serve the project folder for the app on 127.0.0.1:8765, or the next free port (only reachable from this computer).
 
 Like `python -m http.server`, but tells the browser to re-check every file on each load, so a changed
 app/index.html shows up after a normal refresh instead of a cached old copy.

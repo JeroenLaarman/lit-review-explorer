@@ -5,6 +5,10 @@ Version of the Lit Review Explorer framework (scripts, app, agents, skills, MCP 
 Bump MAJOR when existing projects need manual steps after upgrading (say which), MINOR for new
 features, PATCH for fixes. Upgrade another project with `python scripts/new_project.py upgrade <folder>`.
 
+## 1.21.3 (2026-12-18)
+- README: the library proxy example now shows the commands for PowerShell, Command Prompt and macOS/Linux, and the
+  app is described as served on "your own computer" instead of "this PC".
+
 ## 1.21.2 (2026-12-18)
 - README: before using the library proxy with `discover.py fetch`, check the library's rules; many licences forbid
   automated downloading through it.
