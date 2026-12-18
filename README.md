@@ -105,7 +105,7 @@ python scripts/discover.py gaps --min 2            # unscreened works linked to 
 ```
 **Gap finder.** Once you have papers, the works around them show what is missing: works cited by several of your papers (backward) and works citing several of them (forward, fetched by `citers`). `gaps` takes those that are not screened yet, adds them to the pool and writes screening batches; screen them like the others, then `rank`, `fetch` and `ingest`. The **References & gaps** tab shows the same list with its screening status (**Gaps only** button), and `python scripts/query.py gaps` prints it.
 
-**Library proxy.** If your university gives access through an EZproxy-style proxy, `fetch` can use it for papers that are not open access. Log in to the proxy in your browser, open the browser dev tools, copy the proxy's session cookie (Application/Storage → Cookies, usually named `ezproxy`), and set two environment variables before running `fetch`:
+**Library proxy.** If your university gives access through an EZproxy-style proxy, `fetch` can use it for papers that are not open access. **Check your library's rules first.** Many library licences forbid automated or bulk downloading through the proxy, even when it is slow, and a publisher can block the whole university when it detects it. If yours does, leave the proxy out: `fetch` then puts those papers on the manual-download list. Log in to the proxy in your browser, open the browser dev tools, copy the proxy's session cookie (Application/Storage → Cookies, usually named `ezproxy`), and set two environment variables before running `fetch`:
 ```
 set LIBPROXY_URL=https://login.ezproxy.youruni.edu/login?url=
 set LIBPROXY_COOKIE=ezproxy=AbC123...

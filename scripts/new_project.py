@@ -438,8 +438,8 @@ def update(zip_path: Path | None, dry_run: bool, overwrite: bool):
                 with urllib.request.urlopen(request, timeout=120) as r:
                     zip_path.write_bytes(r.read())
             except OSError as e:
-                sys.exit(f"could not download {url}: {e}\nIf the repository is private, get a copy of it another way and "
-                         "run `update --from <file.zip>`, or `upgrade <this folder>` from that copy.")
+                sys.exit(f"could not download {url}: {e}\nCheck the internet connection, or download the ZIP from "
+                         f"{SOURCE} (Code > Download ZIP) and run `update --from <file.zip>`.")
         try:
             with zipfile.ZipFile(zip_path) as z:
                 z.extractall(tmp / "new")

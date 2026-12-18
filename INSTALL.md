@@ -27,7 +27,7 @@ curl -L --fail -o "<tmp>/framework.zip" https://github.com/JeroenLaarman/lit-rev
 ```
 Unpack it with Python, which works the same everywhere: `python -m zipfile -e "<tmp>/framework.zip" "<tmp>"`. The result is `<tmp>/lit-review-explorer-main`.
 
-If the download gives error 404, the user has no access to the repository. If Git or the GitHub CLI is logged in with an account that has access, `git clone --depth 1 https://github.com/JeroenLaarman/lit-review-explorer.git "<tmp>/lit-review-explorer-main"` works. Otherwise ask the user to get a zip from the person who shared the link, and unpack that. Don't ask for passwords or tokens.
+If the download fails (no internet, a blocked network, or no `curl`): with Git installed, `git clone --depth 1 https://github.com/JeroenLaarman/lit-review-explorer.git "<tmp>/lit-review-explorer-main"` works too. Otherwise ask the user to download the ZIP from the repository page (green **Code** button → Download ZIP) and unpack that. The repository is public, so never ask for passwords or tokens.
 
 ## 4. Create the project
 Ask the user two things:
@@ -79,4 +79,4 @@ When the user asks to update the tool, run this in the project folder:
 3. If it stops because framework files were edited in this project, tell the user which ones and what the edits do. Use `--overwrite` only after they agree; their versions are first copied to `framework-backup/`.
 4. Do the steps that the entries under "What is new" name under "Upgrading", then run `python scripts/build_db.py`. Refresh the app in the browser, and restart it if it was open.
 
-If the download fails because the repository is private, get a zip as in step 3 and use `update --from "<file.zip>"`.
+If the download fails (for example no internet access), get the ZIP as in step 3 and use `update --from "<file.zip>"`.

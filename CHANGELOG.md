@@ -5,6 +5,13 @@ Version of the Lit Review Explorer framework (scripts, app, agents, skills, MCP 
 Bump MAJOR when existing projects need manual steps after upgrading (say which), MINOR for new
 features, PATCH for fixes. Upgrade another project with `python scripts/new_project.py upgrade <folder>`.
 
+## 1.21.2 (2026-12-18)
+- README: before using the library proxy with `discover.py fetch`, check the library's rules; many licences forbid
+  automated downloading through it.
+- INSTALL.md and `new_project.py update`: the repository is public now, so a failed download no longer suggests that
+  it is private. The fallback is the ZIP from the repository page.
+- README: small wording fix in "How to install".
+
 ## 1.21.1 (2026-12-18)
 - README: three screenshots at the top (Paragraphs tab, PDF reader, Matrix), each with a short caption.
 - README: the "Install" section is now called "How to install".
